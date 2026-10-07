@@ -32,6 +32,5 @@ public class Product
     public Category Category { get; set; } = null!;
     public ICollection<Basket> Baskets { get; set; } = new List<Basket>();
     public ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
-    public ICollection<Basket> Baskets { get; set; } = new List<Basket>();
     public ICollection<StockPurchase> StockPurchases { get; set; } = new List<StockPurchase>();
 }

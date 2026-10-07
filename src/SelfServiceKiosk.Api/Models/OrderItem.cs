@@ -8,11 +8,6 @@ public class OrderItem
     public int OrderItemId { get; set; } // PK
     public int OrderId { get; set; } // FK
     public int ProductId { get; set; } // FK
-
-    public int OrderId { get; set; }
-
-    public int ProductId { get; set; }
-
     public int Quantity { get; set; }
 
     /// <summary>Price at the time of purchase (historical record).</summary>
