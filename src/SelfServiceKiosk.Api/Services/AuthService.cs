@@ -33,7 +33,7 @@ public class AuthService : IAuthService
 
     public async Task<LoginResponseDto> LoginAsync(
         LoginRequestDto request,
-        UserRole requiredRole,
+        Enums.UserRole requiredRole,
         CancellationToken cancellationToken = default)
     {
         var user = await _userRepository.GetByEmailAsync(request.Email, cancellationToken);
@@ -44,10 +44,10 @@ public class AuthService : IAuthService
             throw new InvalidCredentialsException();
         }
 
-        var verification = _passwordHasher.VerifyHashedPassword(user, user.PasswordHash, request.Password);
+        var verification = _passwordHasher.VerifyHashedPassword(user, user.Password, request.Password);
         if (verification == PasswordVerificationResult.Failed)
         {
-            _logger.LogWarning("Login failed for user {UserId}: wrong password.", user.Id);
+            _logger.LogWarning("Login failed for user {UserId}: wrong password.", user.UserId);
             throw new InvalidCredentialsException();
         }
 
@@ -57,21 +57,15 @@ public class AuthService : IAuthService
         {
             _logger.LogWarning(
                 "Login failed for user {UserId}: the account is not a {RequiredRole}.",
-                user.Id,
+                user.UserId,
                 requiredRole);
             throw new InvalidCredentialsException();
         }
 
-        // BR-09: a deactivated user cannot log in. This is only revealed once the password is proven.
-        if (!user.IsActive)
-        {
-            _logger.LogWarning("Login refused for user {UserId}: the account is deactivated.", user.Id);
-            throw new AccountDeactivatedException();
-        }
 
         var token = _tokenService.CreateAccessToken(user);
 
-        _logger.LogInformation("User {UserId} logged in as {Role}.", user.Id, user.Role);
+        _logger.LogInformation("User {UserId} logged in as {Role}.", user.UserId, user.Role);
 
         return user.ToLoginResponseDto(token);
     }

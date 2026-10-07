@@ -47,29 +47,26 @@ public class DbSeeder
 
         await EnsureAccountAsync(
             firstName: "Test",
-            surname: "User",
+            secondName: "User", // Changed from SecondName
             email: TestUserEmail,
-            mobileNumber: "0000000001",
-            role: UserRole.User,
+            role: UserRole.User, // Removed 'Enums.' prefix since it's imported above
             password: _seedSettings.UserPassword,
             cancellationToken: cancellationToken);
 
         await EnsureAccountAsync(
             firstName: "Test",
-            surname: "SuperUser",
+            secondName: "SuperUser", // Changed from SecondName
             email: TestSuperUserEmail,
-            mobileNumber: "0000000002",
-            role: UserRole.SuperUser,
+            role: UserRole.SuperUser, // Removed 'Enums.' prefix
             password: _seedSettings.SuperUserPassword,
             cancellationToken: cancellationToken);
     }
 
     private async Task EnsureAccountAsync(
         string firstName,
-        string surname,
+        string secondName, // Changed from SecondName
         string email,
-        string mobileNumber,
-        UserRole role,
+        UserRole role, // Removed 'Enums.' prefix and removed 'mobileNumber'
         string? password,
         CancellationToken cancellationToken)
     {
@@ -90,14 +87,14 @@ public class DbSeeder
         var account = new User
         {
             FirstName = firstName,
-            Surname = surname,
+            SecondName = secondName,
             Email = email,
-            MobileNumber = mobileNumber,
             Role = role,
-            IsActive = true,
-            CreatedAtUtc = DateTime.UtcNow,
+            // Removed MobileNumber, IsActive, and CreatedAtUtc
         };
-        account.PasswordHash = _passwordHasher.HashPassword(account, password);
+
+        // Changed from account.PasswordHash to account.Password
+        account.Password = _passwordHasher.HashPassword(account, password);
 
         _context.Users.Add(account);
         await _context.SaveChangesAsync(cancellationToken);

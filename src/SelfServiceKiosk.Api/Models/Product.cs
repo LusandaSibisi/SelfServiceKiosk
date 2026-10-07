@@ -1,0 +1,26 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace SelfServiceKiosk.Api.Models;
+
+public class Product
+{
+    public int ProductId { get; set; } // PK
+    public int CategoryId { get; set; } // FK
+
+    [MaxLength(100)]
+    public string Name { get; set; } = string.Empty;
+
+    public string Description { get; set; } = string.Empty;
+
+    public decimal Price { get; set; }
+
+    public int StockQuantity { get; set; }
+
+    [MaxLength(255)]
+    public string ProductImage { get; set; } = string.Empty;
+
+    // Navigation Properties
+    public Category Category { get; set; } = null!;
+    public ICollection<Basket> Baskets { get; set; } = new List<Basket>();
+    public ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
+}

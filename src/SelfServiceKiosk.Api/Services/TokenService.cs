@@ -29,7 +29,7 @@ public class TokenService : ITokenService
         // Keep the token small and free of personal information (POPIA): an Id and a role are enough.
         var claims = new List<Claim>
         {
-            new(KioskClaimTypes.UserId, user.Id.ToString(CultureInfo.InvariantCulture)),
+            new(KioskClaimTypes.UserId, user.UserId.ToString(CultureInfo.InvariantCulture)),
             new(KioskClaimTypes.Role, user.Role.ToString()),
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
         };

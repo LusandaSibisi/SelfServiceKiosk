@@ -4,43 +4,26 @@ using SelfServiceKiosk.Api.Models;
 
 namespace SelfServiceKiosk.Api.Data.Configurations;
 
-/// <summary>Table and column rules for <see cref="User"/>.</summary>
 public class UserConfiguration : IEntityTypeConfiguration<User>
 {
     public void Configure(EntityTypeBuilder<User> builder)
     {
-        builder.ToTable("Users");
+        builder.ToTable("User");
+        builder.HasKey(u => u.UserId);
 
-        builder.HasKey(user => user.Id);
+        builder.Property(u => u.FirstName).HasMaxLength(50).IsRequired();
+        builder.Property(u => u.SecondName).HasMaxLength(50).IsRequired();
+        builder.Property(u => u.Email).HasMaxLength(50).IsRequired();
+        builder.Property(u => u.Password).HasMaxLength(100).IsRequired();
 
-        builder.Property(user => user.FirstName)
-            .IsRequired()
-            .HasMaxLength(100);
+        // --- THIS IS THE CRITICAL LINE ---
+        // It tells EF Core to save the enum as text (varchar), not as a number (int).
+        builder.Property(u => u.Role)
+               .HasMaxLength(50)
+               .HasConversion<string>()
+               .IsRequired();
 
-        builder.Property(user => user.Surname)
-            .IsRequired()
-            .HasMaxLength(100);
-
-        builder.Property(user => user.Email)
-            .IsRequired()
-            .HasMaxLength(256);
-
-        // Login looks accounts up by email, so it is indexed (NFR-15) and must be unique.
-        builder.HasIndex(user => user.Email)
-            .IsUnique();
-
-        builder.Property(user => user.MobileNumber)
-            .IsRequired()
-            .HasMaxLength(20);
-
-        builder.Property(user => user.PasswordHash)
-            .IsRequired();
-
-        // The enum is saved as its name ("User" / "SuperUser"), which is readable in the database
-        // and does not break if the enum's numbers are ever reordered.
-        builder.Property(user => user.Role)
-            .HasConversion<string>()
-            .HasMaxLength(20)
-            .IsRequired();
+        // Unique Index on Email
+        builder.HasIndex(u => u.Email).IsUnique();
     }
 }
