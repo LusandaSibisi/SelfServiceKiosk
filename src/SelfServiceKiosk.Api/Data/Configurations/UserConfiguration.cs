@@ -4,43 +4,44 @@ using SelfServiceKiosk.Api.Models;
 
 namespace SelfServiceKiosk.Api.Data.Configurations;
 
-/// <summary>Table and column rules for <see cref="User"/>.</summary>
 public class UserConfiguration : IEntityTypeConfiguration<User>
 {
     public void Configure(EntityTypeBuilder<User> builder)
     {
         builder.ToTable("Users");
+        builder.HasKey(u => u.Id);
 
-        builder.HasKey(user => user.Id);
+        builder.Property(u => u.FirstName).IsRequired().HasMaxLength(100);
+        builder.Property(u => u.Surname).IsRequired().HasMaxLength(100);
+        builder.Property(u => u.Email).IsRequired().HasMaxLength(256);
+        builder.Property(u => u.MobileNumber).IsRequired().HasMaxLength(20);
+        builder.Property(u => u.PasswordHash).IsRequired();
 
-        builder.Property(user => user.FirstName)
-            .IsRequired()
-            .HasMaxLength(100);
+        
+        builder.Property(u => u.Role)
+               .HasConversion<string>()
+               .IsRequired()
+               .HasMaxLength(20);
 
-        builder.Property(user => user.Surname)
-            .IsRequired()
-            .HasMaxLength(100);
+        builder.Property(u => u.IsActive).IsRequired();
+        builder.Property(u => u.CreatedAtUtc).IsRequired();
 
-        builder.Property(user => user.Email)
-            .IsRequired()
-            .HasMaxLength(256);
+        builder.HasIndex(u => u.Email).IsUnique();
 
-        // Login looks accounts up by email, so it is indexed (NFR-15) and must be unique.
-        builder.HasIndex(user => user.Email)
-            .IsUnique();
+        // Relationships
+        builder.HasMany(u => u.Orders)
+               .WithOne(o => o.User)
+               .HasForeignKey(o => o.UserId)
+               .OnDelete(DeleteBehavior.Restrict);
 
-        builder.Property(user => user.MobileNumber)
-            .IsRequired()
-            .HasMaxLength(20);
+        builder.HasMany(u => u.Transactions)
+               .WithOne(t => t.User)
+               .HasForeignKey(t => t.UserId)
+               .OnDelete(DeleteBehavior.Restrict);
 
-        builder.Property(user => user.PasswordHash)
-            .IsRequired();
-
-        // The enum is saved as its name ("User" / "SuperUser"), which is readable in the database
-        // and does not break if the enum's numbers are ever reordered.
-        builder.Property(user => user.Role)
-            .HasConversion<string>()
-            .HasMaxLength(20)
-            .IsRequired();
+        builder.HasMany(u => u.Baskets)
+               .WithOne(b => b.User)
+               .HasForeignKey(b => b.UserId)
+               .OnDelete(DeleteBehavior.Cascade);
     }
 }
