@@ -2,6 +2,9 @@ using System.ComponentModel.DataAnnotations;
 
 namespace SelfServiceKiosk.Api.Models;
 
+/// <summary>
+/// Database entity for payment records. Can be linked to an order, or standalone (e.g., top-ups).
+/// </summary>
 public class Transaction
 {
     public int TransactionId { get; set; } // PK
@@ -18,4 +21,5 @@ public class Transaction
 
     // Navigation Property
     public User User { get; set; } = null!;
+    public Order? Order { get; set; }
 }

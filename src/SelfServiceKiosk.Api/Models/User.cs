@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using SelfServiceKiosk.Api.Enums;
 
 namespace SelfServiceKiosk.Api.Models;

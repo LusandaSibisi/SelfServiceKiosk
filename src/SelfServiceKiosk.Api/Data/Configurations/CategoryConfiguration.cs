@@ -4,6 +4,7 @@ using SelfServiceKiosk.Api.Models;
 
 namespace SelfServiceKiosk.Api.Data.Configurations;
 
+/// <summary>Table and column rules for <see cref="Category"/>.</summary>
 public class CategoryConfiguration : IEntityTypeConfiguration<Category>
 {
     public void Configure(EntityTypeBuilder<Category> builder)

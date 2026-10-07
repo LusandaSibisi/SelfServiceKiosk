@@ -4,6 +4,7 @@ using SelfServiceKiosk.Api.Models;
 
 namespace SelfServiceKiosk.Api.Data.Configurations;
 
+/// <summary>Table and column rules for <see cref="OrderItem"/>.</summary>
 public class OrderItemConfiguration : IEntityTypeConfiguration<OrderItem>
 {
     public void Configure(EntityTypeBuilder<OrderItem> builder)
