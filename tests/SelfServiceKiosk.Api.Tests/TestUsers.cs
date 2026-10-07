@@ -3,22 +3,24 @@ using SelfServiceKiosk.Api.Models;
 
 namespace SelfServiceKiosk.Api.Tests;
 
-/// <summary>Builds fake accounts for tests. Never use a real person's details (NFR-08).</summary>
 public static class TestUsers
 {
-    public static User Create(UserRole role = UserRole.User, bool isActive = true, int id = 1)
+    public static User CreateUser(
+        int userId = 1,
+        string firstName = "Test",
+        string secondName = "User",
+        string email = "user@kiosk.test",
+        string password = "Password123!",
+        UserRole role = UserRole.User)
     {
         return new User
         {
-            Id = id,
-            FirstName = "Test",
-            Surname = "Account",
-            Email = "account@kiosk.test",
-            MobileNumber = "0000000000",
-            PasswordHash = "not-a-real-hash",
-            Role = role,
-            IsActive = isActive,
-            CreatedAtUtc = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+            UserId = userId,
+            FirstName = firstName,
+            SecondName = secondName,
+            Email = email,
+            Password = password,
+            Role = role
         };
     }
 }

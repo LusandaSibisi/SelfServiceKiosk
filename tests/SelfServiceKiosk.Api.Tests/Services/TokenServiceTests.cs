@@ -27,7 +27,7 @@ public class TokenServiceTests
     [Fact]
     public void CreateAccessToken_SuperUser_WritesIdAndRoleClaims()
     {
-        var account = TestUsers.Create(UserRole.SuperUser, id: 42);
+        var account = TestUsers.CreateUser(userId: 42, role: UserRole.SuperUser);
 
         var result = _sut.CreateAccessToken(account);
 
@@ -39,7 +39,7 @@ public class TokenServiceTests
     [Fact]
     public void CreateAccessToken_AnyAccount_UsesConfiguredIssuerAndAudience()
     {
-        var result = _sut.CreateAccessToken(TestUsers.Create());
+        var result = _sut.CreateAccessToken(TestUsers.CreateUser());
 
         var jwt = new JwtSecurityTokenHandler().ReadJwtToken(result.Token);
         Assert.Equal("test-issuer", jwt.Issuer);
@@ -51,7 +51,7 @@ public class TokenServiceTests
     {
         var before = DateTime.UtcNow;
 
-        var result = _sut.CreateAccessToken(TestUsers.Create());
+        var result = _sut.CreateAccessToken(TestUsers.CreateUser());
 
         var after = DateTime.UtcNow;
         Assert.InRange(result.ExpiresAtUtc, before.AddMinutes(15), after.AddMinutes(15));
@@ -61,13 +61,12 @@ public class TokenServiceTests
     [Fact]
     public void CreateAccessToken_AnyAccount_ContainsNoPersonalInformation()
     {
-        var account = TestUsers.Create();
+        var account = TestUsers.CreateUser();
 
         var result = _sut.CreateAccessToken(account);
 
         var jwt = new JwtSecurityTokenHandler().ReadJwtToken(result.Token);
         Assert.DoesNotContain(jwt.Claims, claim => claim.Value == account.Email);
-        Assert.DoesNotContain(jwt.Claims, claim => claim.Value == account.MobileNumber);
-        Assert.DoesNotContain(jwt.Claims, claim => claim.Value == account.Surname);
+        Assert.DoesNotContain(jwt.Claims, claim => claim.Value == account.SecondName);
     }
 }

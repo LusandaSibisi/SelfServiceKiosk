@@ -13,9 +13,9 @@ public static class UserMapper
     {
         return new UserSummaryDto
         {
-            Id = user.Id,
+            UserId = user.UserId,
             FirstName = user.FirstName,
-            Surname = user.Surname,
+            SecondName = user.SecondName,
             Email = user.Email,
             Role = user.Role,
         };

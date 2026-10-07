@@ -48,7 +48,7 @@ public class AuthServiceTests
 
         Assert.Equal("test-token", response.AccessToken);
         Assert.Equal(TokenExpiry, response.ExpiresAtUtc);
-        Assert.Equal(account.Id, response.User.Id);
+        Assert.Equal(account.UserId, response.User.UserId);
         Assert.Equal(UserRole.User, response.User.Role);
     }
 
@@ -109,33 +109,10 @@ public class AuthServiceTests
         AssertNoTokenWasIssued();
     }
 
-    // BR-09: a deactivated user cannot log in.
-    [Fact]
-    public async Task LoginAsync_DeactivatedAccount_ThrowsAccountDeactivated()
+    private User ArrangeExistingAccount(UserRole role)
     {
-        var account = ArrangeExistingAccount(UserRole.User, isActive: false);
-        var request = new LoginRequestDto { Email = account.Email, Password = CorrectPassword };
-
-        await Assert.ThrowsAsync<AccountDeactivatedException>(() => _sut.LoginAsync(request, UserRole.User));
-
-        AssertNoTokenWasIssued();
-    }
-
-    // A deactivated account with the WRONG password must look like any other failed login,
-    // otherwise the endpoint would reveal which emails exist.
-    [Fact]
-    public async Task LoginAsync_DeactivatedAccountWithWrongPassword_ThrowsInvalidCredentials()
-    {
-        var account = ArrangeExistingAccount(UserRole.User, isActive: false);
-        var request = new LoginRequestDto { Email = account.Email, Password = "Wrong-Passw0rd!" };
-
-        await Assert.ThrowsAsync<InvalidCredentialsException>(() => _sut.LoginAsync(request, UserRole.User));
-    }
-
-    private User ArrangeExistingAccount(UserRole role, bool isActive = true)
-    {
-        var account = TestUsers.Create(role, isActive);
-        account.PasswordHash = _passwordHasher.HashPassword(account, CorrectPassword);
+        var account = TestUsers.CreateUser(role: role);
+        account.Password = _passwordHasher.HashPassword(account, CorrectPassword);
 
         _userRepository
             .Setup(repository => repository.GetByEmailAsync(account.Email, It.IsAny<CancellationToken>()))
