@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using SelfServiceKiosk.Api.Enums;
 
 namespace SelfServiceKiosk.Api.Models;
@@ -28,4 +29,11 @@ public class User
     public bool IsActive { get; set; } = true;
 
     public DateTime CreatedAtUtc { get; set; }
+
+    // Navigation Properties
+    // These complete the one-to-many relationships defined on the other side:
+    // Order.User, Transaction.User and Basket.User.
+    public ICollection<Order> Orders { get; set; } = new List<Order>();
+    public ICollection<Transaction> Transactions { get; set; } = new List<Transaction>();
+    public ICollection<Basket> Baskets { get; set; } = new List<Basket>();
 }
