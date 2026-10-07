@@ -2,6 +2,9 @@ using System.ComponentModel.DataAnnotations;
 
 namespace SelfServiceKiosk.Api.Models;
 
+/// <summary>
+/// Database entity for a product category.
+/// </summary>
 public class Category
 {
     public int CategoryId { get; set; } // PK

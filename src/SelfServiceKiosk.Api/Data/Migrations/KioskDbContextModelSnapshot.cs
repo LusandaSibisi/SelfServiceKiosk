@@ -330,6 +330,125 @@ namespace SelfServiceKiosk.Api.Data.Migrations
 
                     b.Navigation("Transactions");
                 });
+
+            modelBuilder.Entity("SelfServiceKiosk.Api.Models.Basket", b =>
+                {
+                    b.HasOne("SelfServiceKiosk.Api.Models.Product", "Product")
+                        .WithMany("Baskets")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SelfServiceKiosk.Api.Models.User", "User")
+                        .WithMany("Baskets")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("SelfServiceKiosk.Api.Models.Order", b =>
+                {
+                    b.HasOne("SelfServiceKiosk.Api.Models.User", "User")
+                        .WithMany("Orders")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("SelfServiceKiosk.Api.Models.OrderItem", b =>
+                {
+                    b.HasOne("SelfServiceKiosk.Api.Models.Order", "Order")
+                        .WithMany("OrderItems")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SelfServiceKiosk.Api.Models.Product", "Product")
+                        .WithMany("OrderItems")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Order");
+
+                    b.Navigation("Product");
+                });
+
+            modelBuilder.Entity("SelfServiceKiosk.Api.Models.Product", b =>
+                {
+                    b.HasOne("SelfServiceKiosk.Api.Models.Category", "Category")
+                        .WithMany("Products")
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Category");
+                });
+
+            modelBuilder.Entity("SelfServiceKiosk.Api.Models.StockPurchase", b =>
+                {
+                    b.HasOne("SelfServiceKiosk.Api.Models.Product", "Product")
+                        .WithMany("StockPurchases")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+                });
+
+            modelBuilder.Entity("SelfServiceKiosk.Api.Models.Transaction", b =>
+                {
+                    b.HasOne("SelfServiceKiosk.Api.Models.Order", "Order")
+                        .WithMany("Transactions")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("SelfServiceKiosk.Api.Models.User", "User")
+                        .WithMany("Transactions")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Order");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("SelfServiceKiosk.Api.Models.Category", b =>
+                {
+                    b.Navigation("Products");
+                });
+
+            modelBuilder.Entity("SelfServiceKiosk.Api.Models.Order", b =>
+                {
+                    b.Navigation("OrderItems");
+
+                    b.Navigation("Transactions");
+                });
+
+            modelBuilder.Entity("SelfServiceKiosk.Api.Models.Product", b =>
+                {
+                    b.Navigation("Baskets");
+
+                    b.Navigation("OrderItems");
+
+                    b.Navigation("StockPurchases");
+                });
+
+            modelBuilder.Entity("SelfServiceKiosk.Api.Models.User", b =>
+                {
+                    b.Navigation("Baskets");
+
+                    b.Navigation("Orders");
+
+                    b.Navigation("Transactions");
+                });
 #pragma warning restore 612, 618
         }
     }
