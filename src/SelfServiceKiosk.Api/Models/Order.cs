@@ -9,9 +9,6 @@ public class Order
 {
     public int OrderId { get; set; } // PK
     public int UserId { get; set; } // FK
-
-    public int UserId { get; set; }
-
     public DateTime OrderDateUtc { get; set; }
 
     public decimal TotalAmount { get; set; }
