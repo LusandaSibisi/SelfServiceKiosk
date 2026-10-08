@@ -12,7 +12,7 @@ using SelfServiceKiosk.Api.Data;
 namespace SelfServiceKiosk.Api.Data.Migrations
 {
     [DbContext(typeof(KioskDbContext))]
-    [Migration("20261007110902_InitialCreate")]
+    [Migration("20261008120010_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -83,6 +83,12 @@ namespace SelfServiceKiosk.Api.Data.Migrations
                     b.Property<DateTime>("DeliveryTime")
                         .HasColumnType("datetime2");
 
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("OrderDateUtc")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -115,6 +121,9 @@ namespace SelfServiceKiosk.Api.Data.Migrations
                     b.Property<int>("ProductId")
                         .HasColumnType("int");
 
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
                     b.Property<decimal>("UnitPrice")
                         .HasColumnType("decimal(18,2)");
 
@@ -142,6 +151,13 @@ namespace SelfServiceKiosk.Api.Data.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("ImageUrl")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -165,6 +181,39 @@ namespace SelfServiceKiosk.Api.Data.Migrations
                     b.ToTable("Product", (string)null);
                 });
 
+            modelBuilder.Entity("SelfServiceKiosk.Api.Models.StockPurchase", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("PurchaseDateUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SupplierName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<decimal>("UnitCost")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("StockPurchases", (string)null);
+                });
+
             modelBuilder.Entity("SelfServiceKiosk.Api.Models.Transaction", b =>
                 {
                     b.Property<int>("TransactionId")
@@ -172,6 +221,9 @@ namespace SelfServiceKiosk.Api.Data.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("TransactionId"));
+
+                    b.Property<int?>("OrderId")
+                        .HasColumnType("int");
 
                     b.Property<string>("Reference")
                         .IsRequired()
@@ -190,6 +242,8 @@ namespace SelfServiceKiosk.Api.Data.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("TransactionId");
+
+                    b.HasIndex("OrderId");
 
                     b.HasIndex("UserId");
 
@@ -297,13 +351,30 @@ namespace SelfServiceKiosk.Api.Data.Migrations
                     b.Navigation("Category");
                 });
 
+            modelBuilder.Entity("SelfServiceKiosk.Api.Models.StockPurchase", b =>
+                {
+                    b.HasOne("SelfServiceKiosk.Api.Models.Product", "Product")
+                        .WithMany("StockPurchases")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+                });
+
             modelBuilder.Entity("SelfServiceKiosk.Api.Models.Transaction", b =>
                 {
+                    b.HasOne("SelfServiceKiosk.Api.Models.Order", "Order")
+                        .WithMany("Transactions")
+                        .HasForeignKey("OrderId");
+
                     b.HasOne("SelfServiceKiosk.Api.Models.User", "User")
                         .WithMany("Transactions")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Order");
 
                     b.Navigation("User");
                 });
@@ -316,6 +387,8 @@ namespace SelfServiceKiosk.Api.Data.Migrations
             modelBuilder.Entity("SelfServiceKiosk.Api.Models.Order", b =>
                 {
                     b.Navigation("OrderItems");
+
+                    b.Navigation("Transactions");
                 });
 
             modelBuilder.Entity("SelfServiceKiosk.Api.Models.Product", b =>
@@ -323,6 +396,8 @@ namespace SelfServiceKiosk.Api.Data.Migrations
                     b.Navigation("Baskets");
 
                     b.Navigation("OrderItems");
+
+                    b.Navigation("StockPurchases");
                 });
 
             modelBuilder.Entity("SelfServiceKiosk.Api.Models.User", b =>
