@@ -30,6 +30,8 @@ var app = builder.Build();
 // ---------------------------------------------------------------------------
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 
+app.UseHsts();
+
 app.UseHttpsRedirection();
 
 if (app.Environment.IsDevelopment())
