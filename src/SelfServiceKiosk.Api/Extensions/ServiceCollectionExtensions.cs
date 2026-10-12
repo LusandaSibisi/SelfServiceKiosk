@@ -99,10 +99,12 @@ public static class ServiceCollectionExtensions
 
         // Repositories
         services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<ITest500Repository, Test500Repository>();
 
         // Services
         services.AddScoped<ITokenService, TokenService>();
         services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<ITest500Service, Test500Service>();
 
         services.AddScoped<DbSeeder>();
 
