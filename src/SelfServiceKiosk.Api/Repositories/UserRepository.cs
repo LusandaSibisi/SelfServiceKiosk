@@ -28,4 +28,10 @@ public class UserRepository : IUserRepository
             .AsNoTracking()
             .SingleOrDefaultAsync(user => user.Email == normalisedEmail, cancellationToken);
     }
+
+    public async Task AddAsync(User user, CancellationToken cancellationToken = default)
+    {
+        await _context.Users.AddAsync(user, cancellationToken);
+        await _context.SaveChangesAsync(cancellationToken);
+    }
 }

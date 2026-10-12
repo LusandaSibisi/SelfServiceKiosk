@@ -17,7 +17,7 @@ public class UserMapperTests
         Assert.Equal(account.FirstName, dto.FirstName);
         Assert.Equal(account.SecondName, dto.SecondName);
         Assert.Equal(account.Email, dto.Email);
-        Assert.Equal(UserRole.SuperUser, dto.Role);
+        Assert.Equal(UserRole.SuperUser, dto.Role); // <--- CHANGED: Compare enum to enum directly
     }
 
     [Fact]

@@ -7,4 +7,5 @@ public interface IUserRepository
 {
     /// <summary>Finds an account by email address (case-insensitive), or returns null.</summary>
     Task<User?> GetByEmailAsync(string email, CancellationToken cancellationToken = default);
+    Task AddAsync(User user, CancellationToken cancellationToken = default);
 }
