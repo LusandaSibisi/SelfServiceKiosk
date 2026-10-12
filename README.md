@@ -131,6 +131,12 @@ The seeder creates one account per role. All details are fake (NFR-08).
 | User | `user@kiosk.test` | the value you set for `Seed:UserPassword` |
 | SuperUser | `superuser@kiosk.test` | the value you set for `Seed:SuperUserPassword` |
 
+The database is automatically seeded with fake data for testing:
+- 10 fake users (password: `FakeTestPassw0rd!`)
+- 5 random categories
+- 20 random products
+- 1 Administrator account (password set in User Secrets)
+
 ## The login API
 
 | Method | Route | Who it is for |
