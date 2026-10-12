@@ -39,6 +39,7 @@ public class ExceptionHandlingMiddleware
         {
             InvalidCredentialsException => (StatusCodes.Status401Unauthorized, exception.Message),
             AccountDeactivatedException => (StatusCodes.Status403Forbidden, exception.Message),
+            EmailAlreadyExistsException => (StatusCodes.Status409Conflict, exception.Message),
             _ => (StatusCodes.Status500InternalServerError, "Something went wrong. Please try again."),
         };
 

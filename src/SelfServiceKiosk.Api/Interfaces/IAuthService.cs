@@ -18,4 +18,15 @@ public interface IAuthService
         LoginRequestDto request,
         UserRole requiredRole,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Registers a new account with the User role.
+    /// Throws EmailAlreadyExistsException if the email is already taken.
+    /// SECURITY: The Role is always forced to UserRole.User — clients cannot request an Admin role.
+    /// </summary>
+    /// <param name="request">First name, second name, email, mobile number and password.</param>
+    /// <param name="cancellationToken">Cancels the database call if the client disconnects.</param>
+    Task<RegisterResponseDto> RegisterAsync(
+        RegisterRequestDto request,
+        CancellationToken cancellationToken = default);
 }

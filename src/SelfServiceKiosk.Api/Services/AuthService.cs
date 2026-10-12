@@ -1,9 +1,9 @@
+using SelfServiceKiosk.Api.Mappers;
 using Microsoft.AspNetCore.Identity;
 using SelfServiceKiosk.Api.DTOs.Auth;
 using SelfServiceKiosk.Api.Enums;
 using SelfServiceKiosk.Api.Exceptions;
 using SelfServiceKiosk.Api.Interfaces;
-using SelfServiceKiosk.Api.Mappers;
 using SelfServiceKiosk.Api.Models;
 
 namespace SelfServiceKiosk.Api.Services;
@@ -62,11 +62,61 @@ public class AuthService : IAuthService
             throw new InvalidCredentialsException();
         }
 
-
         var token = _tokenService.CreateAccessToken(user);
 
         _logger.LogInformation("User {UserId} logged in as {Role}.", user.UserId, user.Role);
 
         return user.ToLoginResponseDto(token);
+    }
+
+    // ========================================================================
+    // REGISTRATION (Ticket: As a visitor, I want to register with my details)
+    // ========================================================================
+    public async Task<RegisterResponseDto> RegisterAsync(
+        RegisterRequestDto request,
+        CancellationToken cancellationToken = default)
+    {
+        // 1. SECURITY: Check if the email is already taken.
+        var existingUser = await _userRepository.GetByEmailAsync(request.Email, cancellationToken);
+        if (existingUser is not null)
+        {
+            // Never log the email (NFR-09).
+            _logger.LogWarning("Registration failed: an account with the supplied email already exists.");
+            throw new EmailAlreadyExistsException();
+        }
+
+        // 2. Build the new User entity.
+        //    SECURITY: The Role is ALWAYS forced to UserRole.User.
+        //    Even if a malicious client sends "role": "SuperUser", we ignore it.
+        var newUser = new User
+        {
+            FirstName = request.FirstName.Trim(),
+            SecondName = request.SecondName.Trim(),
+            Email = request.Email.Trim().ToLowerInvariant(), // Store emails in lowercase for case-insensitive lookups
+            Role = UserRole.User
+        };
+
+        // 3. Hash the password using the built-in hasher (Ticket 2 decision).
+        //    We NEVER store the plain password.
+        newUser.Password = _passwordHasher.HashPassword(newUser, request.Password);
+
+        // 4. Save to the database via the repository.
+        await _userRepository.AddAsync(newUser, cancellationToken);
+
+        _logger.LogInformation(
+            "Registered a new account for user {UserId} with role {Role}.",
+            newUser.UserId,
+            newUser.Role);
+
+        // 5. Return a DTO. NEVER the entity, NEVER the hash.
+        // Map the Entity to the DTO directly here (no separate mapper file needed)
+        return new RegisterResponseDto
+        {
+            UserId = newUser.UserId,
+            FirstName = newUser.FirstName,
+            SecondName = newUser.SecondName,
+            Email = newUser.Email,
+            Role = newUser.Role.ToString()
+        };
     }
 }
