@@ -58,6 +58,13 @@ public class AuthService : IAuthService
             throw new InvalidCredentialsException();
         }
 
+        // BR-09: A deactivated user cannot log in. Only revealed after the password is proven.
+        if (!user.IsActive)
+        {
+            _logger.LogWarning("Login refused for user {UserId}: the account is deactivated.", user.UserId);
+            throw new AccountDeactivatedException();
+        }
+
         var token = _tokenService.CreateAccessToken(user);
 
         _logger.LogInformation("User {UserId} logged in as {Role}.", user.UserId, user.Role);
