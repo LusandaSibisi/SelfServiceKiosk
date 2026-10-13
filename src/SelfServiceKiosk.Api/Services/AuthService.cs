@@ -8,10 +8,7 @@ using SelfServiceKiosk.Api.Models;
 
 namespace SelfServiceKiosk.Api.Services;
 
-/// <summary>
-/// The business rules for logging in. Everything it needs arrives through interfaces,
-/// so it can be unit tested without a database or a web server.
-/// </summary>
+
 public class AuthService : IAuthService
 {
     private readonly IUserRepository _userRepository;
@@ -39,7 +36,7 @@ public class AuthService : IAuthService
         var user = await _userRepository.GetByEmailAsync(request.Email, cancellationToken);
         if (user is null)
         {
-            // Never log the email address or the password (NFR-09).
+
             _logger.LogWarning("Login failed: no account matches the supplied email.");
             throw new InvalidCredentialsException();
         }
@@ -51,8 +48,7 @@ public class AuthService : IAuthService
             throw new InvalidCredentialsException();
         }
 
-        // A User cannot sign in through the SuperUser endpoint, and the other way round.
-        // The response is the same as for a wrong password, so the endpoint reveals nothing.
+
         if (user.Role != requiredRole)
         {
             _logger.LogWarning(
@@ -69,38 +65,32 @@ public class AuthService : IAuthService
         return user.ToLoginResponseDto(token);
     }
 
-    // ========================================================================
-    // REGISTRATION (Ticket: As a visitor, I want to register with my details)
-    // ========================================================================
+
     public async Task<RegisterResponseDto> RegisterAsync(
         RegisterRequestDto request,
         CancellationToken cancellationToken = default)
     {
-        // 1. SECURITY: Check if the email is already taken.
+
         var existingUser = await _userRepository.GetByEmailAsync(request.Email, cancellationToken);
         if (existingUser is not null)
         {
-            // Never log the email (NFR-09).
+
             _logger.LogWarning("Registration failed: an account with the supplied email already exists.");
             throw new EmailAlreadyExistsException();
         }
 
-        // 2. Build the new User entity.
-        //    SECURITY: The Role is ALWAYS forced to UserRole.User.
-        //    Even if a malicious client sends "role": "SuperUser", we ignore it.
+
         var newUser = new User
         {
             FirstName = request.FirstName.Trim(),
             SecondName = request.SecondName.Trim(),
-            Email = request.Email.Trim().ToLowerInvariant(), // Store emails in lowercase for case-insensitive lookups
+            Email = request.Email.Trim().ToLowerInvariant(), 
             Role = UserRole.User
         };
 
-        // 3. Hash the password using the built-in hasher (Ticket 2 decision).
-        //    We NEVER store the plain password.
+
         newUser.Password = _passwordHasher.HashPassword(newUser, request.Password);
 
-        // 4. Save to the database via the repository.
         await _userRepository.AddAsync(newUser, cancellationToken);
 
         _logger.LogInformation(
@@ -108,8 +98,7 @@ public class AuthService : IAuthService
             newUser.UserId,
             newUser.Role);
 
-        // 5. Return a DTO. NEVER the entity, NEVER the hash.
-        // Map the Entity to the DTO directly here (no separate mapper file needed)
+
         return new RegisterResponseDto
         {
             UserId = newUser.UserId,
