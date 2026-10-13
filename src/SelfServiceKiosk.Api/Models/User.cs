@@ -22,6 +22,8 @@ public class User
 
     public UserRole Role { get; set; } = UserRole.User;
 
+    public bool IsActive { get; set; } = true; // Default: newly registered users are active
+
     // --- Navigation Properties ---
     public ICollection<Order> Orders { get; set; } = new List<Order>();
     public ICollection<Basket> Baskets { get; set; } = new List<Basket>();

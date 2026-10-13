@@ -15,6 +15,7 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(u => u.SecondName).HasMaxLength(50).IsRequired();
         builder.Property(u => u.Email).HasMaxLength(50).IsRequired();
         builder.Property(u => u.Password).HasMaxLength(100).IsRequired();
+        builder.Property(u => u.IsActive).HasDefaultValue(true).IsRequired();
 
         // --- THIS IS THE CRITICAL LINE ---
         // It tells EF Core to save the enum as text (varchar), not as a number (int).

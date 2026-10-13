@@ -20,10 +20,7 @@ public class Test500Service : ITest500Service
 
     public async Task<Test500ResponseDto> GetSuperUserMessageAsync(int id)
     {
-        // TEMPORARY LINE FOR TESTING 500 ERROR - DELETE AFTER SCREENSHOT
-        throw new Exception("Simulated crash for testing the 500 error handler.");
-
-        // var message = await _repository.GetMessageAsync(id);
-        // return new Test500ResponseDto { Id = id, Message = message };
+        var message = await _repository.GetMessageAsync(id);
+        return new Test500ResponseDto { Id = id, Message = message };
     }
 }

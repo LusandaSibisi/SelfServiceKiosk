@@ -265,6 +265,11 @@ namespace SelfServiceKiosk.Api.Data.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
                     b.Property<string>("Password")
                         .IsRequired()
                         .HasMaxLength(100)
