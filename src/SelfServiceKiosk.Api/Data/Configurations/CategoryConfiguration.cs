@@ -12,5 +12,6 @@ public class CategoryConfiguration : IEntityTypeConfiguration<Category>
         builder.ToTable("Categories");
         builder.HasKey(c => c.CategoryId);
         builder.Property(c => c.Name).HasMaxLength(50).IsRequired();
+        builder.Property(c => c.IsActive).HasDefaultValue(true).IsRequired();
     }
 }
