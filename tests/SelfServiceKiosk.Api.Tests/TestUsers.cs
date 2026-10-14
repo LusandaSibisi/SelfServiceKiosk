@@ -8,7 +8,7 @@ public static class TestUsers
     public static User CreateUser(
         int userId = 1,
         string firstName = "Test",
-        string secondName = "Sibisi",
+        string secondName = "Doe",
         string email = "user@kiosk.test",
         string password = "Password123!",
         UserRole role = UserRole.User)
