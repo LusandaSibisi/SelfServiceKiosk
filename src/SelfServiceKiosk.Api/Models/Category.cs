@@ -12,6 +12,8 @@ public class Category
     [MaxLength(50)]
     public string Name { get; set; } = string.Empty;
 
+    public bool IsActive { get; set; } = true;
+
     // Navigation Property
     public ICollection<Product> Products { get; set; } = new List<Product>();
 }

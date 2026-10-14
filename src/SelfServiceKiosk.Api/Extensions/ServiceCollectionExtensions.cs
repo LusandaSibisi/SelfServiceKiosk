@@ -15,6 +15,7 @@ using SelfServiceKiosk.Api.Repositories;
 using SelfServiceKiosk.Api.Services;
 using SelfServiceKiosk.Api.Settings;
 
+
 namespace SelfServiceKiosk.Api.Extensions;
 
 /// <summary>
@@ -100,12 +101,14 @@ public static class ServiceCollectionExtensions
         // Repositories
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<ITest500Repository, Test500Repository>();
+        services.AddScoped<ICategoryRepository, CategoryRepository>();   // <--- ADDED
 
         // Services
         services.AddScoped<ITokenService, TokenService>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<ITest500Service, Test500Service>();
-        services.AddScoped<IProfileService, ProfileService>(); // <--- ADDED
+        services.AddScoped<IProfileService, ProfileService>();
+        services.AddScoped<ICategoryService, CategoryService>();          // <--- ADDED
 
         services.AddScoped<DbSeeder>();
 
