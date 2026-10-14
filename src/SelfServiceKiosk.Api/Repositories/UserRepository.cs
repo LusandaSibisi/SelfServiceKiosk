@@ -29,9 +29,23 @@ public class UserRepository : IUserRepository
             .SingleOrDefaultAsync(user => user.Email == normalisedEmail, cancellationToken);
     }
 
+    // === ADDED: Needed by ProfileService to look up a user by their ID ===
+    public async Task<User?> GetByIdAsync(int userId, CancellationToken cancellationToken = default)
+    {
+        return await _context.Users
+            .AsNoTracking()
+            .FirstOrDefaultAsync(user => user.UserId == userId, cancellationToken);
+    }
+
     public async Task AddAsync(User user, CancellationToken cancellationToken = default)
     {
         await _context.Users.AddAsync(user, cancellationToken);
+        await _context.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task UpdateAsync(User user, CancellationToken cancellationToken = default)
+    {
+        _context.Users.Update(user);
         await _context.SaveChangesAsync(cancellationToken);
     }
 }
