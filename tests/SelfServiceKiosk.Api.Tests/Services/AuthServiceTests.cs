@@ -11,7 +11,7 @@ using SelfServiceKiosk.Api.Services;
 namespace SelfServiceKiosk.Api.Tests.Services;
 
 /// <summary>
-/// Unit tests for the login rules. The repository and token service are mocked,
+/// Unit tests for the login and registration rules. The repository and token service are mocked,
 /// so these tests need no database and run in milliseconds.
 /// Test names follow: Method_Scenario_ExpectedResult.
 /// </summary>
@@ -37,6 +37,10 @@ public class AuthServiceTests
             _tokenService.Object,
             NullLogger<AuthService>.Instance);
     }
+
+    // ========================================================================
+    // LOGIN TESTS
+    // ========================================================================
 
     [Fact]
     public async Task LoginAsync_UserWithCorrectPassword_ReturnsTokenAndUserDetails()
@@ -108,6 +112,87 @@ public class AuthServiceTests
 
         AssertNoTokenWasIssued();
     }
+
+    // === ADDED: Deactivated user cannot log in (BR-09) ===
+    [Fact]
+    public async Task LoginAsync_DeactivatedAccount_ThrowsAccountDeactivatedException()
+    {
+        var account = ArrangeExistingAccount(UserRole.User);
+        account.IsActive = false; // Deactivate the account
+
+        var request = new LoginRequestDto { Email = account.Email, Password = CorrectPassword };
+
+        await Assert.ThrowsAsync<AccountDeactivatedException>(() => _sut.LoginAsync(request, UserRole.User));
+
+        AssertNoTokenWasIssued();
+    }
+
+    // ========================================================================
+    // REGISTRATION TESTS
+    // ========================================================================
+
+    // === ADDED: Registration success ===
+    [Fact]
+    public async Task RegisterAsync_NewEmail_CreatesUserWithUserRole()
+    {
+        // Arrange: no existing user with this email
+        _userRepository
+            .Setup(repo => repo.GetByEmailAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((User?)null);
+
+        var request = new RegisterRequestDto
+        {
+            FirstName = "Jane",
+            SecondName = "Doe",
+            Email = "jane.doe@kiosk.test",
+            Password = CorrectPassword
+        };
+
+        // Act
+        var response = await _sut.RegisterAsync(request);
+
+        // Assert: response DTO carries the correct details and a User role
+        Assert.Equal("Jane", response.FirstName);
+        Assert.Equal("Doe", response.SecondName);
+        Assert.Equal("jane.doe@kiosk.test", response.Email);
+        Assert.Equal(UserRole.User.ToString(), response.Role);
+
+        // Assert: the user was actually saved to the repository
+        _userRepository.Verify(
+            repo => repo.AddAsync(It.IsAny<User>(), It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    // === ADDED: Duplicate email registration throws ===
+    [Fact]
+    public async Task RegisterAsync_ExistingEmail_ThrowsEmailAlreadyExistsException()
+    {
+        // Arrange: pretend the email is already taken
+        var existingUser = TestUsers.CreateUser(email: "taken@kiosk.test");
+        _userRepository
+            .Setup(repo => repo.GetByEmailAsync("taken@kiosk.test", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(existingUser);
+
+        var request = new RegisterRequestDto
+        {
+            FirstName = "Jane",
+            SecondName = "Doe",
+            Email = "taken@kiosk.test",
+            Password = CorrectPassword
+        };
+
+        // Act + Assert
+        await Assert.ThrowsAsync<EmailAlreadyExistsException>(() => _sut.RegisterAsync(request));
+
+        // Assert: no new user was added
+        _userRepository.Verify(
+            repo => repo.AddAsync(It.IsAny<User>(), It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
+    // ========================================================================
+    // HELPERS
+    // ========================================================================
 
     private User ArrangeExistingAccount(UserRole role)
     {
