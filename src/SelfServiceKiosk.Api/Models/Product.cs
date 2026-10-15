@@ -17,8 +17,6 @@ public class Product
 
     public decimal Price { get; set; }
 
-    public string ImageUrl { get; set; } = string.Empty;
-
     /// <summary>Current physical stock available for purchase.</summary>
     public int StockQuantity { get; set; }
 

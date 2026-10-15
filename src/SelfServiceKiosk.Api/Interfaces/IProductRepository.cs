@@ -1,0 +1,13 @@
+using SelfServiceKiosk.Api.Models;
+
+namespace SelfServiceKiosk.Api.Interfaces;
+
+public interface IProductRepository
+{
+    Task<(IReadOnlyList<Product> Items, int TotalCount)> GetPagedAsync(
+        int page, int pageSize, int? categoryId, bool? isActive, CancellationToken cancellationToken = default);
+
+    Task<Product?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
+    Task AddAsync(Product product, CancellationToken cancellationToken = default);
+    Task UpdateAsync(Product product, CancellationToken cancellationToken = default);
+}

@@ -42,6 +42,7 @@ public class ExceptionHandlingMiddleware
             EmailAlreadyExistsException => (StatusCodes.Status409Conflict, exception.Message),
             CategoryNotFoundException => (StatusCodes.Status404NotFound, exception.Message),
             CategoryNameAlreadyExistsException => (StatusCodes.Status409Conflict, exception.Message),
+            ProductNotFoundException => (StatusCodes.Status404NotFound, exception.Message),
             _ => (StatusCodes.Status500InternalServerError, "Something went wrong. Please try again."),
         };
 
