@@ -1,0 +1,15 @@
+using SelfServiceKiosk.Api.DTOs.Products;
+
+namespace SelfServiceKiosk.Api.Interfaces;
+
+public interface IProductService
+{
+    Task<(IReadOnlyList<ProductResponseDto> Items, int TotalCount)> GetPagedAsync(
+        int page, int pageSize, int? categoryId, bool? isActive, CancellationToken cancellationToken = default);
+
+    Task<ProductResponseDto> GetByIdAsync(int id, CancellationToken cancellationToken = default);
+    Task<ProductResponseDto> CreateAsync(CreateProductRequestDto request, CancellationToken cancellationToken = default);
+    Task<ProductResponseDto> UpdateAsync(int id, UpdateProductRequestDto request, CancellationToken cancellationToken = default);
+    Task<ProductResponseDto> DeactivateAsync(int id, CancellationToken cancellationToken = default);
+    Task<ProductResponseDto> ReactivateAsync(int id, CancellationToken cancellationToken = default);
+}
