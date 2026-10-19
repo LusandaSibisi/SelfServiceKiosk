@@ -16,4 +16,7 @@ public interface IUserRepository
 
     /// <summary>Updates an existing user in the database.</summary>
     Task UpdateAsync(User user, CancellationToken cancellationToken = default);
+
+    Task<(IReadOnlyList<User> Items, int TotalCount)> GetPagedUsersAsync(
+    int page, int pageSize, string? searchTerm, CancellationToken cancellationToken = default);
 }

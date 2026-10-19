@@ -167,10 +167,8 @@ namespace SelfServiceKiosk.Api.Data.Migrations
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("ProductImage")
-                        .IsRequired()
                         .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)")
-                        .HasColumnName("ProductImage");
+                        .HasColumnType("nvarchar(255)");
 
                     b.Property<int>("StockQuantity")
                         .HasColumnType("int");
@@ -301,6 +299,10 @@ namespace SelfServiceKiosk.Api.Data.Migrations
 
                     b.HasIndex("Email")
                         .IsUnique();
+
+                    b.HasIndex("FirstName");
+
+                    b.HasIndex("SecondName");
 
                     b.ToTable("User", (string)null);
                 });
