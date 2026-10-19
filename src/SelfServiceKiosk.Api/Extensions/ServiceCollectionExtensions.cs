@@ -101,7 +101,7 @@ public static class ServiceCollectionExtensions
         // Repositories
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<ITest500Repository, Test500Repository>();
-        services.AddScoped<ICategoryRepository, CategoryRepository>();   // <--- ADDED
+        services.AddScoped<ICategoryRepository, CategoryRepository>();   
         services.AddScoped<IProductRepository, ProductRepository>();
         services.AddScoped<IStockPurchaseRepository, StockPurchaseRepository>();
 
@@ -110,9 +110,10 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<ITest500Service, Test500Service>();
         services.AddScoped<IProfileService, ProfileService>();
-        services.AddScoped<ICategoryService, CategoryService>();          // <--- ADDED
+        services.AddScoped<ICategoryService, CategoryService>();          
         services.AddScoped<IProductService, ProductService>();
         services.AddScoped<IStockPurchaseService, StockPurchaseService>();
+        services.AddScoped<IAdminUserService, AdminUserService>();
 
         services.AddScoped<DbSeeder>();
 

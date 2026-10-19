@@ -136,7 +136,7 @@ public class ProductService : IProductService
         Description = product.Description,
         Price = product.Price,
         StockQuantity = product.StockQuantity,
-        ProductImage = product.ProductImage,
+        ProductImage = product.ProductImage ?? string.Empty,
         CategoryId = product.CategoryId,
         CategoryName = product.Category?.Name ?? string.Empty,
         IsActive = product.IsActive

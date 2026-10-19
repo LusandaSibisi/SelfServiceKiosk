@@ -26,5 +26,7 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
 
         // Unique Index on Email
         builder.HasIndex(u => u.Email).IsUnique();
+        builder.HasIndex(u => u.FirstName);
+        builder.HasIndex(u => u.SecondName);
     }
 }
