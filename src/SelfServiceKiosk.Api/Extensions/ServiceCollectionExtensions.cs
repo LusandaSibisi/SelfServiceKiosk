@@ -103,6 +103,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ITest500Repository, Test500Repository>();
         services.AddScoped<ICategoryRepository, CategoryRepository>();   // <--- ADDED
         services.AddScoped<IProductRepository, ProductRepository>();
+        services.AddScoped<IStockPurchaseRepository, StockPurchaseRepository>();
 
         // Services
         services.AddScoped<ITokenService, TokenService>();
@@ -111,6 +112,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IProfileService, ProfileService>();
         services.AddScoped<ICategoryService, CategoryService>();          // <--- ADDED
         services.AddScoped<IProductService, ProductService>();
+        services.AddScoped<IStockPurchaseService, StockPurchaseService>();
 
         services.AddScoped<DbSeeder>();
 

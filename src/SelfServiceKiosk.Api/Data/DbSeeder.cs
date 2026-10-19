@@ -146,7 +146,7 @@ public class DbSeeder
     private async Task SeedFakeProductsAsync(CancellationToken cancellationToken)
     {
         // Idempotency: if any products exist, don't seed again.
-        if (await _context.Product.AnyAsync(cancellationToken))
+        if (await _context.Products.AnyAsync(cancellationToken))
         {
             _logger.LogInformation("Products already exist. Skipping product seeding.");
             return;
@@ -174,7 +174,7 @@ public class DbSeeder
 
         var products = productFaker.Generate(FakeProductCount);
 
-        _context.Product.AddRange(products);
+        _context.Products.AddRange(products);
         await _context.SaveChangesAsync(cancellationToken);
 
         _logger.LogInformation("Seeded {Count} fake products.", products.Count);

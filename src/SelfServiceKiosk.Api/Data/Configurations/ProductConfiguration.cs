@@ -12,8 +12,8 @@ public class ProductConfiguration : IEntityTypeConfiguration<Product>
         builder.ToTable("Product");
         builder.HasKey(p => p.ProductId);
         builder.Property(p => p.Name).HasMaxLength(100).IsRequired();
-        builder.Property(p => p.ProductImage).HasColumnName("ImageUrl");
         builder.Property(p => p.IsActive).HasDefaultValue(true).IsRequired();
+        builder.Property(p => p.ProductImage).HasMaxLength(255);
 
         // Money decimal precision
         builder.Property(p => p.Price).HasColumnType("decimal(18,2)");
