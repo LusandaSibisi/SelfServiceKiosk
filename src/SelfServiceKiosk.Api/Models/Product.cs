@@ -21,7 +21,7 @@ public class Product
     public int StockQuantity { get; set; }
 
     [MaxLength(255)]
-    public string ProductImage { get; set; } = string.Empty;
+    public string? ProductImage { get; set; } = string.Empty;
 
     /// <summary>Soft delete flag.</summary>
     public bool IsActive { get; set; } = true;
@@ -30,5 +30,5 @@ public class Product
     public Category Category { get; set; } = null!;
     public ICollection<Basket> Baskets { get; set; } = new List<Basket>();
     public ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
-    public ICollection<StockPurchase> StockPurchases { get; set; } = new List<StockPurchase>();
+
 }

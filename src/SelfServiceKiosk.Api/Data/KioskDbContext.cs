@@ -16,11 +16,12 @@ public class KioskDbContext : DbContext
 
     public DbSet<User> Users => Set<User>();
     public DbSet<Category> Category { get; set; }
-    public DbSet<Product> Product { get; set; }
+    public DbSet<Product> Products { get; set; }
     public DbSet<Basket> Basket { get; set; }
     public DbSet<Order> Order { get; set; }
     public DbSet<OrderItem> OrderItem { get; set; }
     public DbSet<Transaction> Transaction { get; set; }
+    public DbSet<StockPurchase> StockPurchases { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -17,7 +17,7 @@ public class ProductRepository : IProductRepository
     public async Task<(IReadOnlyList<Product> Items, int TotalCount)> GetPagedAsync(
         int page, int pageSize, int? categoryId, bool? isActive, CancellationToken cancellationToken = default)
     {
-        var query = _context.Product
+        var query = _context.Products
             .AsNoTracking()
             .Include(p => p.Category)
             .AsQueryable();
@@ -45,20 +45,20 @@ public class ProductRepository : IProductRepository
 
     public async Task<Product?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
     {
-        return await _context.Product
+        return await _context.Products
             .Include(p => p.Category)
             .FirstOrDefaultAsync(p => p.ProductId == id, cancellationToken);
     }
 
     public async Task AddAsync(Product product, CancellationToken cancellationToken = default)
     {
-        await _context.Product.AddAsync(product, cancellationToken);
+        await _context.Products.AddAsync(product, cancellationToken);
         await _context.SaveChangesAsync(cancellationToken);
     }
 
     public async Task UpdateAsync(Product product, CancellationToken cancellationToken = default)
     {
-        _context.Product.Update(product);
+        _context.Products.Update(product);
         await _context.SaveChangesAsync(cancellationToken);
     }
 }
