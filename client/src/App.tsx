@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Login from './pages/Login';
+import Register from './pages/Register'; // <-- ADD THIS IMPORT
 import UserDashboard from './pages/UserDashboard';
 import AdminDashboard from './pages/AdminDashboard';
 import Unauthorized from './pages/Unauthorized';
@@ -11,6 +12,7 @@ function App() {
       <Routes>
         {/* Public Routes */}
         <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} /> {/* <-- ADD THIS ROUTE */}
         <Route path="/unauthorized" element={<Unauthorized />} />
 
         {/* Protected Routes (Any logged-in user can access) */}

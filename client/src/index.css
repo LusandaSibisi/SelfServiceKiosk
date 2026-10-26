@@ -1,39 +1,155 @@
-/* 1. Remove default browser margins and set a clean font */
-body {
+/* 1. Define our Theme Colors */
+:root {
+  --primary-blue: #0ea5e9;      /* A vibrant, friendly blue */
+  --light-blue-bg: #f0f9ff;     /* A very soft blue background */
+  --white: #ffffff;
+  --black: #0f172a;             /* Dark gray/black for text */
+  --gray-text: #64748b;
+  --border-color: #e2e8f0;
+}
+
+/* 2. Global Reset */
+* {
+  box-sizing: border-box;
   margin: 0;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  background-color: #f9fafb; /* A nice light gray background */
-  color: #111827;            /* Dark gray text for readability */
-  -webkit-font-smoothing: antialiased;
+  padding: 0;
 }
 
-/* 2. Make sure padding doesn't break the width of elements */
-*, *::before, *::after {
-  box-sizing: border-box;
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: var(--light-blue-bg);
+  color: var(--black);
 }
 
-/* 3. Basic button styling */
-button {
-  background-color: #2563eb; /* Blue */
-  color: white;
-  border: none;
-  border-radius: 4px;
-  font-weight: bold;
-  transition: background-color 0.2s;
+/* 3. Layouts */
+.auth-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-button:hover {
-  background-color: #1d4ed8; /* Darker blue on hover */
+.dashboard-layout {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
-/* 4. Basic input styling */
-input {
-  border: 1px solid #d1d5db;
-  border-radius: 4px;
-  box-sizing: border-box;
+/* 4. Reusable Components */
+.card {
+  background-color: var(--white);
+  padding: 2.5rem;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+  width: 100%;
+  max-width: 400px;
 }
 
-input:focus {
+.navbar {
+  background-color: var(--white);
+  padding: 1rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.content-area {
+  padding: 2rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+/* 5. Typography */
+h1, h2 {
+  color: var(--black);
+  margin-bottom: 1.5rem;
+}
+
+p {
+  color: var(--gray-text);
+  margin-bottom: 1rem;
+}
+
+/* 6. Inputs and Buttons */
+.form-group {
+  margin-bottom: 1.5rem;
+  text-align: left;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.form-control {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  font-size: 1rem;
+  transition: border-color 0.2s;
+}
+
+.form-control:focus {
   outline: none;
-  border-color: #2563eb;
+  border-color: var(--primary-blue);
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.2);
 }
+
+.btn {
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  border: none;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-primary {
+  background-color: var(--primary-blue);
+  color: var(--white);
+  width: 100%;
+}
+
+.btn-primary:hover {
+  background-color: #0284c7;
+}
+
+.btn-black {
+  background-color: var(--black);
+  color: var(--white);
+}
+
+.btn-black:hover {
+  background-color: #1e293b;
+}
+
+.password-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-wrapper .form-control{
+  padding-right: 40px;
+}
+
+.password-toggle-icon {
+  position: absolute;
+  right: 12px;
+  cursor: pointer;
+  color: var(--gray-text);
+  display: flex;
+  align-items: center;
+  transition: color 0.2s;
+}
+
+.password-toggle-icon:hover {
+  color: var(--black);
+}
+
