@@ -23,6 +23,17 @@ builder.Services
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
     });
 
+// 1. Define the CORS policy
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowReactApp", policy =>
+    {
+        policy.WithOrigins("http://localhost:5173") // The React app's address
+              .AllowAnyHeader()
+              .AllowAnyMethod();
+    });
+});
+
 var app = builder.Build();
 
 // ---------------------------------------------------------------------------
@@ -45,6 +56,7 @@ app.UseCors(ServiceCollectionExtensions.FrontendCorsPolicy);
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseCors("AllowReactApp");
 
 app.MapControllers();
 
