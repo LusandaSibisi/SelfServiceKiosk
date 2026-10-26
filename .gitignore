@@ -89,6 +89,11 @@ yarn-error.log*
 pnpm-debug.log*
 *.tsbuildinfo
 
+## Explicitly ignore React frontend folders/secrets to be safe
+client/node_modules/
+client/dist/
+client/.env
+
 ## ---------------------------------------------------------------
 ## Operating system files
 ## ---------------------------------------------------------------
