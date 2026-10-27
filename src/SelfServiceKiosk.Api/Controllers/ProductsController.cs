@@ -108,4 +108,26 @@ public class ProductsController : ControllerBase
             items 
         });
     }
+
+    /// <summary>
+    /// Uploads an image for a specific product. 
+    /// Only Administrators can do this.
+    /// </summary>
+    [HttpPost("{id:int}/upload-image")]
+    [Authorize(Roles = nameof(UserRole.SuperUser))] // <-- Admin only!
+    [Consumes("multipart/form-data")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> UploadImage(
+        int id,
+        [FromForm] UploadImageRequestDto request, // <-- This tells the Waiter to expect a file from a Form
+        CancellationToken cancellationToken)
+    {
+        // Call the Chef
+        var imageUrl = await _productService.UploadImageAsync(id, request.File, cancellationToken);
+
+        // Return the URL to the user so they can see it
+        return Ok(new { Message = "Image uploaded successfully", ImageUrl = imageUrl });
+    }
 }
