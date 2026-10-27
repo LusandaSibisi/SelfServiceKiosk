@@ -15,4 +15,5 @@ public interface IProductService
     Task<ProductResponseDto> UpdateAsync(int id, UpdateProductRequestDto request, CancellationToken cancellationToken = default);
     Task<ProductResponseDto> DeactivateAsync(int id, CancellationToken cancellationToken = default);
     Task<ProductResponseDto> ReactivateAsync(int id, CancellationToken cancellationToken = default);
+    Task<string> UploadImageAsync(int productId, Microsoft.AspNetCore.Http.IFormFile file, CancellationToken cancellationToken = default);
 }

@@ -41,8 +41,19 @@ var app = builder.Build();
 // ---------------------------------------------------------------------------
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 
-app.UseHsts();
 
+
+// We need to explicitly allow the browser to fetch images without needing a JWT token.
+app.UseStaticFiles(new StaticFileOptions
+{
+    OnPrepareResponse = ctx =>
+    {
+        ctx.Context.SetEndpoint(null);
+    }
+});
+
+
+app.UseHsts();
 app.UseHttpsRedirection();
 
 if (app.Environment.IsDevelopment())
