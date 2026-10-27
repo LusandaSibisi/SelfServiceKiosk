@@ -120,6 +120,27 @@ public class ProductService : IProductService
         return Map(product);
     }
 
+    // ========================================================================
+    // NEW: Browse Catalogue by Category (The Customer-Facing Method)
+    // ========================================================================
+    public async Task<(IReadOnlyList<ProductBrowseDto> Items, int TotalCount)> BrowseCategoryAsync(
+        int categoryId, int page, int pageSize, CancellationToken cancellationToken = default)
+    {
+        // Sanity checks
+        if (page < 1) page = 1;
+        if (pageSize < 1) pageSize = 10;
+        
+        // Cap the page size so a user can't request 1,000,000 items and crash the server
+        if (pageSize > 50) pageSize = 50; 
+
+        // Pass the cleaned-up order to the Repository
+        return await _repository.GetCatalogueByCategoryAsync(categoryId, page, pageSize, cancellationToken);
+    }
+
+    // ========================================================================
+    // PRIVATE HELPERS
+    // ========================================================================
+
     private async Task EnsureCategoryExistsAsync(int categoryId, CancellationToken cancellationToken)
     {
         var category = await _categoryRepository.GetByIdAsync(categoryId, cancellationToken);

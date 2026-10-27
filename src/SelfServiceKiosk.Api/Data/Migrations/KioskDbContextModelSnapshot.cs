@@ -175,7 +175,7 @@ namespace SelfServiceKiosk.Api.Data.Migrations
 
                     b.HasKey("ProductId");
 
-                    b.HasIndex("CategoryId");
+                    b.HasIndex("CategoryId", "IsActive");
 
                     b.ToTable("Product", (string)null);
                 });

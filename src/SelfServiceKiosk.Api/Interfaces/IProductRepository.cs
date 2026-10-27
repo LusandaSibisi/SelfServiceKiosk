@@ -1,3 +1,4 @@
+using SelfServiceKiosk.Api.DTOs.Products;
 using SelfServiceKiosk.Api.Models;
 
 namespace SelfServiceKiosk.Api.Interfaces;
@@ -10,4 +11,8 @@ public interface IProductRepository
     Task<Product?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
     Task AddAsync(Product product, CancellationToken cancellationToken = default);
     Task UpdateAsync(Product product, CancellationToken cancellationToken = default);
+
+    // The new method (only ONE copy)
+    Task<(IReadOnlyList<ProductBrowseDto> Items, int TotalCount)> GetCatalogueByCategoryAsync(
+        int categoryId, int page, int pageSize, CancellationToken cancellationToken = default);
 }

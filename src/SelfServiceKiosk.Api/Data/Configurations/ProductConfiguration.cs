@@ -13,6 +13,8 @@ public class ProductConfiguration : IEntityTypeConfiguration<Product>
         builder.HasKey(p => p.ProductId);
         builder.Property(p => p.Name).HasMaxLength(100).IsRequired();
         builder.Property(p => p.IsActive).HasDefaultValue(true).IsRequired();
+
+        // THE FIX: Removed .HasColumnName("ImageUrl") because the DB uses ProductImage
         builder.Property(p => p.ProductImage).HasMaxLength(255);
 
         // Money decimal precision
@@ -22,5 +24,8 @@ public class ProductConfiguration : IEntityTypeConfiguration<Product>
         builder.HasOne(p => p.Category)
                .WithMany(c => c.Products)
                .HasForeignKey(p => p.CategoryId);
+
+        // Composite index for fast catalogue lookups
+        builder.HasIndex(p => new { p.CategoryId, p.IsActive });
     }
 }
