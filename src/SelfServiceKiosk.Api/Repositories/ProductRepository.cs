@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using SelfServiceKiosk.Api.Data;
+using SelfServiceKiosk.Api.DTOs.Products;
 using SelfServiceKiosk.Api.Interfaces;
 using SelfServiceKiosk.Api.Models;
 
@@ -23,17 +24,12 @@ public class ProductRepository : IProductRepository
             .AsQueryable();
 
         if (categoryId.HasValue)
-        {
             query = query.Where(p => p.CategoryId == categoryId.Value);
-        }
 
         if (isActive.HasValue)
-        {
             query = query.Where(p => p.IsActive == isActive.Value);
-        }
 
         var totalCount = await query.CountAsync(cancellationToken);
-
         var items = await query
             .OrderBy(p => p.Name)
             .Skip((page - 1) * pageSize)
@@ -60,5 +56,33 @@ public class ProductRepository : IProductRepository
     {
         _context.Products.Update(product);
         await _context.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task<(IReadOnlyList<ProductBrowseDto> Items, int TotalCount)> GetCatalogueByCategoryAsync(
+        int categoryId, int page, int pageSize, CancellationToken cancellationToken = default)
+    {
+        var query = _context.Products
+            .AsNoTracking()
+            .Where(p => p.CategoryId == categoryId && p.IsActive && p.StockQuantity > 0);
+
+        var totalCount = await query.CountAsync(cancellationToken);
+
+        var items = await query
+            .OrderBy(p => p.Name)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(p => new ProductBrowseDto
+            {
+                ProductId = p.ProductId,
+                // Null-safe mappings for the strings:
+                Name = p.Name ?? string.Empty,
+                Description = p.Description ?? string.Empty,
+                Price = p.Price,
+                ProductImage = p.ProductImage ?? string.Empty,
+                InStock = p.StockQuantity > 0
+            })
+            .ToListAsync(cancellationToken);
+
+        return (items, totalCount);
     }
 }

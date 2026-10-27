@@ -7,6 +7,9 @@ public interface IProductService
     Task<(IReadOnlyList<ProductResponseDto> Items, int TotalCount)> GetPagedAsync(
         int page, int pageSize, int? categoryId, bool? isActive, CancellationToken cancellationToken = default);
 
+    Task<(IReadOnlyList<ProductBrowseDto> Items, int TotalCount)> BrowseCategoryAsync(
+        int categoryId, int page, int pageSize, CancellationToken cancellationToken = default);
+
     Task<ProductResponseDto> GetByIdAsync(int id, CancellationToken cancellationToken = default);
     Task<ProductResponseDto> CreateAsync(CreateProductRequestDto request, CancellationToken cancellationToken = default);
     Task<ProductResponseDto> UpdateAsync(int id, UpdateProductRequestDto request, CancellationToken cancellationToken = default);

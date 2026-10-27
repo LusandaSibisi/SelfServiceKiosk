@@ -87,4 +87,25 @@ public class ProductsController : ControllerBase
         var reactivated = await _productService.ReactivateAsync(id, cancellationToken);
         return Ok(reactivated);
     }
+
+
+    [HttpGet("category/{categoryId:int}")]
+    [AllowAnonymous] // <--- This overrides the Admin-only rule for this specific endpoint
+    [ProducesResponseType(typeof(IReadOnlyList<ProductBrowseDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> BrowseCategory(
+        int categoryId,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 10,
+        CancellationToken cancellationToken = default)
+    {
+        var (items, total) = await _productService.BrowseCategoryAsync(categoryId, page, pageSize, cancellationToken);
+        
+        return Ok(new 
+        { 
+            page, 
+            pageSize, 
+            totalCount = total, 
+            items 
+        });
+    }
 }
