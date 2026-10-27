@@ -102,3 +102,6 @@ Thumbs.db
 ehthumbs.db
 Desktop.ini
 $RECYCLE.BIN/
+
+src/SelfServiceKiosk.Api/wwwroot/images/*
+!src/SelfServiceKiosk.Api/wwwroot/images/.gitkeep
