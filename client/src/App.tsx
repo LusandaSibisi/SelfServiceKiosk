@@ -5,6 +5,7 @@ import UserDashboard from './pages/UserDashboard';
 import AdminDashboard from './pages/AdminDashboard';
 import Unauthorized from './pages/Unauthorized';
 import ProtectedRoute from './routes/ProtectedRoute';
+import Profile from './pages/Profile';
 
 function App() {
   return (
@@ -12,7 +13,7 @@ function App() {
       <Routes>
         {/* Public Routes */}
         <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} /> {/* <-- ADD THIS ROUTE */}
+        <Route path="/register" element={<Register />} /> 
         <Route path="/unauthorized" element={<Unauthorized />} />
 
         {/* Protected Routes (Any logged-in user can access) */}
@@ -23,6 +24,11 @@ function App() {
         {/* Admin Only Routes (Must be logged in AND be a SuperUser) */}
         <Route element={<ProtectedRoute requiredRole="SuperUser" />}>
           <Route path="/admin" element={<AdminDashboard />} />
+        </Route>
+
+        <Route element={<ProtectedRoute />}>
+          <Route path="/user" element={<UserDashboard />} />
+           <Route path="/profile" element={<Profile />} /> 
         </Route>
 
         {/* Default: Redirect to login if they hit an unknown URL */}

@@ -4,15 +4,13 @@ import apiClient from '../api/apiClient';
 
 const UserDashboard = () => {
   const [message, setMessage] = useState('');
-  const [firstName, setFirstName] = useState(''); // State to hold the user's name
+  const [firstName, setFirstName] = useState(''); 
   const navigate = useNavigate();
 
-  // 1. THIS RUNS AUTOMATICALLY WHEN THE PAGE LOADS
   useEffect(() => {
     const fetchProfile = async () => {
       try {
         const response = await apiClient.get('/profile');
-        // Save the first name to our state
         setFirstName(response.data.firstName); 
       } catch (error) {
         console.error("Could not fetch profile details", error);
@@ -20,7 +18,7 @@ const UserDashboard = () => {
     };
 
     fetchProfile();
-  }, []); // The empty array [] means "only run this once when the page loads"
+  }, []); 
 
   const handleLogout = () => {
     localStorage.removeItem('jwtToken');
@@ -41,14 +39,18 @@ const UserDashboard = () => {
     <div className="dashboard-layout">
       <nav className="navbar">
         <h2 style={{ margin: 0, color: 'var(--primary-blue)' }}>Kiosk Portal</h2>
-        <button onClick={handleLogout} className="btn btn-black">Logout</button>
+        
+        {/* NEW: Wrapped buttons in a flex container */}
+        <div style={{ display: 'flex', gap: '1rem' }}>
+          <button onClick={() => navigate('/profile')} className="btn btn-primary" style={{ width: 'auto' }}>My Profile</button>
+          <button onClick={handleLogout} className="btn btn-black">Logout</button>
+        </div>
       </nav>
 
       <div className="content-area">
-        {/* 2. DYNAMIC TITLE: If firstName exists, show it. Otherwise, show a fallback */}
         <h1>{firstName ? `${firstName}'s Dashboard` : 'User Dashboard'}</h1>
         
-        <p>Welcome! You can view your profile and buy tickets here.</p>
+        <p>Welcome! You can view your profile and buy from the Self Service Kiosk here.</p>
         
         <div className="card" style={{ maxWidth: '100%', marginTop: '2rem' }}>
           <h2>API Test Zone</h2>
