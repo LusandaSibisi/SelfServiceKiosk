@@ -23,3 +23,6 @@ dist-ssr
 *.sln
 *.sw?
 .env
+
+src/SelfServiceKiosk.Api/wwwroot/images/*
+!src/SelfServiceKiosk.Api/wwwroot/images/.gitkeep

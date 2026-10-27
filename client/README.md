@@ -30,3 +30,8 @@ If you are developing a production application, we recommend enabling type-aware
 ```
 
 See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+
+
+## Image Storage
+We chose **Local Storage** (`wwwroot/images`) for Sprint 1. 
+**Why?** Local storage is free, requires zero external configuration, and is perfectly suited for local development and testing. Images are saved directly to the server's hard drive, and the database only stores the relative URL. To prevent path traversal attacks, uploaded files are renamed to a random GUID before saving. In the future, this can easily be swapped out for Azure Blob Storage or AWS S3 by changing the `IProductService.UploadImageAsync` method.
