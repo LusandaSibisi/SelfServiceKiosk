@@ -221,5 +221,5 @@ dotnet ef database update --project src/SelfServiceKiosk.Api
 - **Target framework** is set once, in `Directory.Build.props`. It is `net8.0`, the minimum the brief allows. Microsoft's support for .NET 8 ends in November 2026; moving up means changing that one line and the package versions in `Directory.Packages.props`..
 
 ## Image Storage
-We chose **Local Storage** (`wwwroot/images`) for Sprint 1. 
-**Why?** Local storage is free, requires zero external configuration, and is perfectly suited for local development and testing. Images are saved directly to the server's hard drive, and the database only stores the relative URL. To prevent path traversal attacks, uploaded files are renamed to a random GUID before saving. In the future, this can easily be swapped out for Azure Blob Storage or AWS S3 by changing the `IProductService.UploadImageAsync` method.
+We chose Local Storage (`wwwroot/images`) for Sprint 1. 
+Why? Local storage is free, requires zero configuration and is perfectly suited for local development and testing. Images are saved directly to the server's hard drive, and the database only stores the relative URL. To prevent path traversal attacks, uploaded files are renamed to a random GUID before saving. In the future, this can easily be swapped out for Azure Blob Storage or AWS S3 by changing the `IProductService.UploadImageAsync` method.
