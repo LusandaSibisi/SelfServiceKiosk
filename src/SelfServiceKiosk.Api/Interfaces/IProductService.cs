@@ -16,4 +16,7 @@ public interface IProductService
     Task<ProductResponseDto> DeactivateAsync(int id, CancellationToken cancellationToken = default);
     Task<ProductResponseDto> ReactivateAsync(int id, CancellationToken cancellationToken = default);
     Task<string> UploadImageAsync(int productId, Microsoft.AspNetCore.Http.IFormFile file, CancellationToken cancellationToken = default);
+
+    Task<(IReadOnlyList<ProductBrowseDto> Items, int TotalCount)> GetAllPublicAsync(
+    int page, int pageSize, CancellationToken cancellationToken = default);
 }

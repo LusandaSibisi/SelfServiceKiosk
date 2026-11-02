@@ -12,18 +12,18 @@ public class ProductService : IProductService
 {
     private readonly IProductRepository _repository;
     private readonly ICategoryRepository _categoryRepository;
-    private readonly IWebHostEnvironment _environment; // <-- NEW
+    private readonly IWebHostEnvironment _environment;
     private readonly ILogger<ProductService> _logger;
 
     public ProductService(
         IProductRepository repository,
         ICategoryRepository categoryRepository,
-        IWebHostEnvironment environment, // <-- NEW
+        IWebHostEnvironment environment,
         ILogger<ProductService> logger)
     {
         _repository = repository;
         _categoryRepository = categoryRepository;
-        _environment = environment; // <-- NEW
+        _environment = environment;
         _logger = logger;
     }
 
@@ -132,23 +132,31 @@ public class ProductService : IProductService
     public async Task<(IReadOnlyList<ProductBrowseDto> Items, int TotalCount)> BrowseCategoryAsync(
         int categoryId, int page, int pageSize, CancellationToken cancellationToken = default)
     {
-        // Sanity checks
         if (page < 1) page = 1;
         if (pageSize < 1) pageSize = 10;
-
-        // Cap the page size so a user can't request 1,000,000 items and crash the server
         if (pageSize > 50) pageSize = 50;
 
-        // Pass the cleaned-up order to the Repository
         return await _repository.GetCatalogueByCategoryAsync(categoryId, page, pageSize, cancellationToken);
     }
 
     // ========================================================================
-    // NEW: Upload Image Method
+    // NEW: Fetch ALL Public Products (No Category Filter)
+    // ========================================================================
+    public async Task<(IReadOnlyList<ProductBrowseDto> Items, int TotalCount)> GetAllPublicAsync(
+        int page, int pageSize, CancellationToken cancellationToken = default)
+    {
+        if (page < 1) page = 1;
+        if (pageSize < 1) pageSize = 10;
+        if (pageSize > 50) pageSize = 50;
+
+        return await _repository.GetAllPublicAsync(page, pageSize, cancellationToken);
+    }
+
+    // ========================================================================
+    // Upload Image Method
     // ========================================================================
     public async Task<string> UploadImageAsync(int productId, IFormFile file, CancellationToken cancellationToken = default)
     {
-        // 1. THE BOUNCER: Validate File Type (JPG/PNG only)
         var allowedExtensions = new[] { ".jpg", ".jpeg", ".png" };
         var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
 
@@ -157,24 +165,17 @@ public class ProductService : IProductService
             throw new InvalidFileException("Invalid file type. Only JPG and PNG are allowed.");
         }
 
-        // 2. THE BOUNCER: Validate File Size (Max 5MB)
         if (file.Length > 5 * 1024 * 1024) // 5MB in bytes
         {
             throw new InvalidFileException("File size exceeds the 5MB limit.");
         }
 
-        // 3. THE PHOTOGRAPHER: Find the product in the database
         var product = await _repository.GetByIdAsync(productId, cancellationToken)
             ?? throw new ProductNotFoundException();
 
-        // 4. THE SECURITY GUARD: Generate a random file name to prevent Path Traversal!
-        // We completely ignore the user's original filename.
         var safeFileName = Guid.NewGuid().ToString() + extension;
-
-        // Find the exact folder path: wwwroot/images
         var uploadsFolder = Path.Combine(_environment.WebRootPath, "images");
 
-        // Ensure the folder actually exists
         if (!Directory.Exists(uploadsFolder))
         {
             Directory.CreateDirectory(uploadsFolder);
@@ -182,14 +183,11 @@ public class ProductService : IProductService
 
         var filePath = Path.Combine(uploadsFolder, safeFileName);
 
-        // 5. Save the file to the hard drive
         using (var stream = new FileStream(filePath, FileMode.Create))
         {
             await file.CopyToAsync(stream, cancellationToken);
         }
 
-        // 6. Update the database with the new URL
-        // We save "/images/filename.jpg" so the frontend can use it easily
         product.ProductImage = $"/images/{safeFileName}";
         await _repository.UpdateAsync(product, cancellationToken);
 

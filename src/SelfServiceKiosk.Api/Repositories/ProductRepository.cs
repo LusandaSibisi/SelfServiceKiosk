@@ -85,4 +85,31 @@ public class ProductRepository : IProductRepository
 
         return (items, totalCount);
     }
+
+    public async Task<(IReadOnlyList<ProductBrowseDto> Items, int TotalCount)> GetAllPublicAsync(
+    int page, int pageSize, CancellationToken cancellationToken = default)
+    {
+        var query = _context.Products
+            .AsNoTracking()
+            .Where(p => p.IsActive); // Only fetch active products (no category filter, no stock filter)
+
+        var totalCount = await query.CountAsync(cancellationToken);
+
+        var items = await query
+            .OrderBy(p => p.Name)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(p => new ProductBrowseDto
+            {
+                ProductId = p.ProductId,
+                Name = p.Name,
+                Description = p.Description ?? string.Empty,
+                Price = p.Price,
+                ProductImage = p.ProductImage ?? string.Empty,
+                InStock = p.StockQuantity > 0 // We still tell the UI if it's in stock or not
+            })
+            .ToListAsync(cancellationToken);
+
+        return (items, totalCount);
+    }
 }

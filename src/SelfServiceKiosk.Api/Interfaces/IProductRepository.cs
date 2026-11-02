@@ -15,4 +15,7 @@ public interface IProductRepository
     // The new method (only ONE copy)
     Task<(IReadOnlyList<ProductBrowseDto> Items, int TotalCount)> GetCatalogueByCategoryAsync(
         int categoryId, int page, int pageSize, CancellationToken cancellationToken = default);
+
+    Task<(IReadOnlyList<ProductBrowseDto> Items, int TotalCount)> GetAllPublicAsync(
+    int page, int pageSize, CancellationToken cancellationToken = default);
 }
