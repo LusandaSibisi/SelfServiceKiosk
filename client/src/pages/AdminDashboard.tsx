@@ -18,9 +18,9 @@ const AdminDashboard = () => {
 
   const fetchProducts = async (currentPage: number) => {
     try {
-      const res = await apiClient.get(`/products?page=${currentPage}&pageSize=6`);
+      const res = await apiClient.get(`/products?page=${currentPage}&pageSize=8`);
       setProducts(res.data.items);
-      setTotalPages(Math.ceil(res.data.totalCount / 6)); 
+      setTotalPages(Math.ceil(res.data.totalCount / 8)); 
     } catch (error) {
       console.error("Could not fetch products", error);
     }
@@ -89,7 +89,7 @@ const AdminDashboard = () => {
           
           {!isAddingNew && !editingProduct && (
             <button onClick={() => setIsAddingNew(true)} className="btn btn-primary" style={{ width: 'auto' }}>
-              ➕ Add New Product
+              Add New Product
             </button>
           )}
         </div>

@@ -16,9 +16,9 @@ const UserDashboard = () => {
   const fetchProducts = async (currentPage: number) => {
     try {
       // Using the public endpoint we built earlier. Fetching 6 per page.
-      const res = await apiClient.get(`/products/public?page=${currentPage}&pageSize=6`);
+      const res = await apiClient.get(`/products/public?page=${currentPage}&pageSize=8`);
       setProducts(res.data.items);
-      setTotalPages(Math.ceil(res.data.totalCount / 6));
+      setTotalPages(Math.ceil(res.data.totalCount / 8));
     } catch (error) {
       console.error("Could not fetch products", error);
     }
