@@ -6,12 +6,9 @@ using SelfServiceKiosk.Api.Interfaces;
 
 namespace SelfServiceKiosk.Api.Controllers;
 
-/// <summary>
-/// Admin-only product management. Deletion is soft (IsActive = false) per BR-10.
-/// </summary>
 [ApiController]
 [Route("api/[controller]")]
-[Authorize(Roles = nameof(UserRole.SuperUser))]
+[Authorize(Roles = nameof(UserRole.SuperUser))] // Admin only by default
 public class ProductsController : ControllerBase
 {
     private readonly IProductService _productService;
@@ -21,7 +18,7 @@ public class ProductsController : ControllerBase
         _productService = productService;
     }
 
-    /// <summary>Lists products (paginated, filterable by category and availability).</summary>
+    /// <summary>Lists all products for admins (paginated, filterable).</summary>
     [HttpGet]
     [ProducesResponseType(typeof(IReadOnlyList<ProductResponseDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetAll(
@@ -88,9 +85,9 @@ public class ProductsController : ControllerBase
         return Ok(reactivated);
     }
 
-
+    /// <summary>Browse active, in-stock products in a specific category (Public).</summary>
     [HttpGet("category/{categoryId:int}")]
-    [AllowAnonymous] // <--- This overrides the Admin-only rule for this specific endpoint
+    [AllowAnonymous]
     [ProducesResponseType(typeof(IReadOnlyList<ProductBrowseDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> BrowseCategory(
         int categoryId,
@@ -99,35 +96,37 @@ public class ProductsController : ControllerBase
         CancellationToken cancellationToken = default)
     {
         var (items, total) = await _productService.BrowseCategoryAsync(categoryId, page, pageSize, cancellationToken);
-        
-        return Ok(new 
-        { 
-            page, 
-            pageSize, 
-            totalCount = total, 
-            items 
-        });
+        return Ok(new { page, pageSize, totalCount = total, items });
     }
 
-    /// <summary>
-    /// Uploads an image for a specific product. 
-    /// Only Administrators can do this.
-    /// </summary>
+    // ========================================================================
+    // NEW: Fetch ALL Active Products for the Public User Dashboard
+    // ========================================================================
+    /// <summary>Fetches ALL active products (no category filter) for the public catalogue.</summary>
+    [HttpGet("public")]
+    [AllowAnonymous] // <--- Allows normal users to see the catalogue
+    [ProducesResponseType(typeof(IReadOnlyList<ProductBrowseDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetAllPublic(
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 10,
+        CancellationToken cancellationToken = default)
+    {
+        var (items, total) = await _productService.GetAllPublicAsync(page, pageSize, cancellationToken);
+        return Ok(new { page, pageSize, totalCount = total, items });
+    }
+
+    /// <summary>Uploads an image for a specific product.</summary>
     [HttpPost("{id:int}/upload-image")]
-    [Authorize(Roles = nameof(UserRole.SuperUser))] // <-- Admin only!
     [Consumes("multipart/form-data")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> UploadImage(
         int id,
-        [FromForm] UploadImageRequestDto request, // <-- This tells the Waiter to expect a file from a Form
+        [FromForm] UploadImageRequestDto request,
         CancellationToken cancellationToken)
     {
-        // Call the Chef
         var imageUrl = await _productService.UploadImageAsync(id, request.File, cancellationToken);
-
-        // Return the URL to the user so they can see it
         return Ok(new { Message = "Image uploaded successfully", ImageUrl = imageUrl });
     }
 }

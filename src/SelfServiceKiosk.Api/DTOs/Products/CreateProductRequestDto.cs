@@ -19,8 +19,8 @@ public class CreateProductRequestDto
     [Range(0, int.MaxValue, ErrorMessage = "Stock quantity cannot be negative.")]
     public int StockQuantity { get; set; }
 
+    // Removed the [Url] attribute so local paths like /images/dog.jpg work
     [MaxLength(255, ErrorMessage = "Image URL cannot exceed 255 characters.")]
-    [Url(ErrorMessage = "Image URL must be a valid URL.")]
     public string? ProductImage { get; set; }
 
     [Required(ErrorMessage = "Category is required.")]
