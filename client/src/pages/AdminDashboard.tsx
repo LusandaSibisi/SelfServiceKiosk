@@ -5,7 +5,6 @@ import ProductList from '../components/ProductList';
 import AddProductForm from '../components/AddProductForm';
 
 const AdminDashboard = () => {
-  const [firstName, setFirstName] = useState(''); 
   const [products, setProducts] = useState<any[]>([]);
   
   const [editingProduct, setEditingProduct] = useState<any>(null);
@@ -26,18 +25,7 @@ const AdminDashboard = () => {
     }
   };
 
-  useEffect(() => {
-    const init = async () => {
-      try {
-        const profileRes = await apiClient.get('/profile');
-        setFirstName(profileRes.data.firstName);
-      } catch (error) {
-        console.error("Could not fetch profile", error);
-      }
-    };
-    init();
-  }, []);
-
+  // Only fetch products when the page loads or changes
   useEffect(() => {
     fetchProducts(page);
   }, [page]);
@@ -52,11 +40,10 @@ const AdminDashboard = () => {
     }
   };
 
-  // NEW: Reactivate Handler
   const handleReactivate = async (id: number) => {
     try {
       await apiClient.post(`/products/${id}/reactivate`);
-      fetchProducts(page); // Refresh list to show it's active again
+      fetchProducts(page); 
     } catch (error) {
       console.error("Failed to reactivate", error);
     }
@@ -73,7 +60,7 @@ const AdminDashboard = () => {
     fetchProducts(page);
   };
 
-    return (
+  return (
     <div className="dashboard-layout">
       <nav className="navbar">
         <h2 style={{ margin: 0, color: 'var(--text-main)', fontWeight: '800', letterSpacing: '-0.5px' }}>Admin Console.</h2>
