@@ -73,23 +73,26 @@ const AdminDashboard = () => {
     fetchProducts(page);
   };
 
-  return (
+    return (
     <div className="dashboard-layout">
       <nav className="navbar">
-        <h2 style={{ margin: 0, color: 'var(--black)' }}>Admin Control Center</h2>
-        <div style={{ display: 'flex', gap: '1rem' }}>
-          <button onClick={() => navigate('/profile')} className="btn btn-primary" style={{ width: 'auto' }}>My Profile</button>
-          <button onClick={handleLogout} className="btn btn-black">Logout</button>
+        <h2 style={{ margin: 0, color: 'var(--text-main)', fontWeight: '800', letterSpacing: '-0.5px' }}>Admin Console.</h2>
+        <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+          <button onClick={() => navigate('/profile')} className="btn btn-outline" style={{ width: 'auto' }}>My Profile</button>
+          <button onClick={handleLogout} className="btn btn-black" style={{ width: 'auto' }}>Logout</button>
         </div>
       </nav>
 
       <div className="content-area">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <h1>{firstName ? `${firstName}'s Dashboard` : 'Admin Dashboard'}</h1>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '3rem' }}>
+          <div>
+            <h1 style={{ marginBottom: '0.5rem' }}>Product Management</h1>
+            <p>Manage inventory and product details.</p>
+          </div>
           
           {!isAddingNew && !editingProduct && (
             <button onClick={() => setIsAddingNew(true)} className="btn btn-primary" style={{ width: 'auto' }}>
-              Add New Product
+              + Add New Product
             </button>
           )}
         </div>
@@ -102,19 +105,16 @@ const AdminDashboard = () => {
           />
         )}
 
-        <div style={{ marginTop: '2rem' }}>
-          <h2>Product Catalogue (Manage)</h2>
-          <ProductList 
-            products={products} 
-            isAdmin={true} 
-            onDeactivate={handleDeactivate}
-            onReactivate={handleReactivate} // <-- Passed down here
-            onEdit={(product) => { setEditingProduct(product); setIsAddingNew(false); }}
-            currentPage={page}
-            totalPages={totalPages}
-            onPageChange={(newPage) => setPage(newPage)}
-          />
-        </div>
+        <ProductList 
+          products={products} 
+          isAdmin={true} 
+          onDeactivate={handleDeactivate}
+          onReactivate={handleReactivate}
+          onEdit={(product) => { setEditingProduct(product); setIsAddingNew(false); }}
+          currentPage={page}
+          totalPages={totalPages}
+          onPageChange={(newPage) => setPage(newPage)}
+        />
       </div>
     </div>
   );

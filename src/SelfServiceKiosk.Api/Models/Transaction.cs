@@ -15,9 +15,11 @@ public class Transaction
     public string Reference { get; set; } = string.Empty;
 
     [MaxLength(20)]
-    public string TransactionType { get; set; } = string.Empty;
+    public string TransactionType { get; set; } = string.Empty; // Credit or Debit
 
     public int UserId { get; set; } // FK
+
+    public DateTime Timestamp { get; set; } = DateTime.UtcNow;
 
     // Navigation Property
     public User User { get; set; } = null!;
