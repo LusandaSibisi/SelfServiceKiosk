@@ -6,6 +6,8 @@ export const getImageUrl = (path: string) => {
   return `https://localhost:7243${path}`;
 };
 
+
+
 interface Product {
   productId: number;
   name: string;
@@ -22,7 +24,7 @@ interface ProductListProps {
   products: Product[];
   isAdmin?: boolean;
   onDeactivate?: (id: number) => void;
-  onReactivate?: (id: number) => void; // <-- NEW
+  onReactivate?: (id: number) => void;
   onEdit?: (product: Product) => void;
   currentPage: number;
   totalPages: number;
@@ -34,7 +36,7 @@ const ProductList: React.FC<ProductListProps> = ({
 }) => {
   return (
     <div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: '1.5rem', marginTop: '1rem' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '2rem', marginTop: '2rem' }}>
         {products.length === 0 ? (
           <p>No products found.</p>
         ) : (
@@ -42,56 +44,54 @@ const ProductList: React.FC<ProductListProps> = ({
             const isInStock = product.inStock !== undefined ? product.inStock : (product.stockQuantity ?? 0) > 0;
 
             return (
-              <div key={product.productId} className="card" style={{ padding: '1rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', opacity: product.isActive === false ? 0.6 : 1 }}>
-                <div>
-                  <img src={getImageUrl(product.productImage)} alt={product.name} style={{ width: '100%', height: '150px', objectFit: 'cover', borderRadius: '8px', marginBottom: '1rem' }} />
-                  <h3 style={{ fontSize: '1.1rem', marginBottom: '0.5rem' }}>{product.name}</h3>
-                  <p style={{ fontSize: '0.9rem', color: '#666', marginBottom: '0.5rem' }}>{product.description || "No description."}</p>
-                  <p style={{ color: 'var(--primary-blue)', fontWeight: 'bold', fontSize: '1.2rem' }}>R {product.price.toFixed(2)}</p>
+              <div key={product.productId} className="card" style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', opacity: product.isActive === false ? 0.6 : 1 }}>
+                
+                {/* Image Container with soft gray background */}
+                <div style={{ backgroundColor: '#F8FAFC', borderRadius: '12px', padding: '1rem', marginBottom: '1.5rem', display: 'flex', justifyContent: 'center' }}>
+                  <img src={getImageUrl(product.productImage)} alt={product.name} style={{ width: '100%', height: '180px', objectFit: 'contain' }} />
                 </div>
 
-                <div style={{ marginTop: '1rem' }}>
-                  {isInStock ? (
-                    <span style={{ color: 'green', fontSize: '0.9rem', fontWeight: 'bold' }}>In Stock</span> 
-                  ) : (
-                    <span style={{ color: 'red', fontSize: '0.9rem', fontWeight: 'bold' }}>Out of Stock</span>
-                  )}
+                <div style={{ flexGrow: 1 }}>
+                  {/* Stock Badge */}
+                  <span style={{ 
+                    display: 'inline-block', padding: '0.25rem 0.75rem', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 'bold', marginBottom: '0.75rem',
+                    backgroundColor: isInStock ? '#D1FAE5' : '#FEE2E2', 
+                    color: isInStock ? '#065F46' : '#991B1B'
+                  }}>
+                    {isInStock ? 'In Stock' : 'Out of Stock'}
+                  </span>
 
-                  {isAdmin && (
-                    <div style={{ display: 'flex', gap: '0.5rem', marginTop: '1rem' }}>
-                      <button onClick={() => onEdit && onEdit(product)} className="btn btn-primary" style={{ padding: '0.5rem', fontSize: '0.8rem', flex: 1 }}>Edit</button>
-                      
-                      {/* BUTTON LOGIC: Show Deactivate OR Reactivate */}
-                      {product.isActive ? (
-                        <button 
-                          onClick={() => onDeactivate && onDeactivate(product.productId)} 
-                          className="btn btn-black" 
-                          style={{ padding: '0.5rem', fontSize: '0.8rem', flex: 1, backgroundColor: '#dc2626' }}
-                        >
-                          Deactivate
-                        </button>
-                      ) : (
-                        <button 
-                          onClick={() => onReactivate && onReactivate(product.productId)} 
-                          className="btn btn-primary" 
-                          style={{ padding: '0.5rem', fontSize: '0.8rem', flex: 1, backgroundColor: '#16a34a' }} // Green color
-                        >
-                          Reactivate
-                        </button>
-                      )}
-                    </div>
-                  )}
+                  <h3 style={{ fontSize: '1.1rem', fontWeight: '600', marginBottom: '0.5rem', lineHeight: '1.3' }}>{product.name}</h3>
+                  <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)', marginBottom: '1rem', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                    {product.description || "No description available."}
+                  </p>
+                  <p style={{ color: 'var(--text-main)', fontWeight: '700', fontSize: '1.25rem', marginBottom: '1rem' }}>
+                    R {product.price.toFixed(2)}
+                  </p>
                 </div>
+
+                {/* Admin Actions */}
+                {isAdmin && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginTop: 'auto' }}>
+                    <button onClick={() => onEdit && onEdit(product)} className="btn btn-primary" style={{ width: '100%' }}>Edit Product</button>
+                    {product.isActive ? (
+                      <button onClick={() => onDeactivate && onDeactivate(product.productId)} className="btn btn-outline" style={{ width: '100%', color: 'var(--danger)', borderColor: 'var(--danger)' }}>Deactivate</button>
+                    ) : (
+                      <button onClick={() => onReactivate && onReactivate(product.productId)} className="btn btn-outline" style={{ width: '100%', color: 'var(--success)', borderColor: 'var(--success)' }}>Reactivate</button>
+                    )}
+                  </div>
+                )}
               </div>
             );
           })
         )}
       </div>
 
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '1rem', marginTop: '2rem' }}>
-        <button disabled={currentPage === 1} onClick={() => onPageChange(currentPage - 1)} className="btn btn-primary" style={{ width: 'auto', opacity: currentPage === 1 ? 0.5 : 1 }}>Previous</button>
-        <span style={{ fontWeight: 'bold' }}>Page {currentPage} of {totalPages || 1}</span>
-        <button disabled={currentPage >= totalPages} onClick={() => onPageChange(currentPage + 1)} className="btn btn-primary" style={{ width: 'auto', opacity: currentPage >= totalPages ? 0.5 : 1 }}>Next</button>
+      {/* Modern Pagination */}
+      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '1rem', marginTop: '3rem' }}>
+        <button disabled={currentPage === 1} onClick={() => onPageChange(currentPage - 1)} className="btn btn-outline" style={{ width: 'auto', opacity: currentPage === 1 ? 0.5 : 1 }}>Previous</button>
+        <span style={{ fontWeight: '600', color: 'var(--text-muted)' }}>Page {currentPage} of {totalPages || 1}</span>
+        <button disabled={currentPage >= totalPages} onClick={() => onPageChange(currentPage + 1)} className="btn btn-outline" style={{ width: 'auto', opacity: currentPage >= totalPages ? 0.5 : 1 }}>Next</button>
       </div>
     </div>
   );

@@ -45,32 +45,30 @@ const UserDashboard = () => {
     navigate('/login');
   };
 
-  return (
+    return (
     <div className="dashboard-layout">
       <nav className="navbar">
-        <h2 style={{ margin: 0, color: 'var(--primary-blue)' }}>Kiosk Portal</h2>
-        <div style={{ display: 'flex', gap: '1rem' }}>
-          <button onClick={() => navigate('/profile')} className="btn btn-primary" style={{ width: 'auto' }}>My Profile</button>
-          <button onClick={handleLogout} className="btn btn-black">Logout</button>
+        <h2 style={{ margin: 0, color: 'var(--primary)', fontWeight: '800', letterSpacing: '-0.5px' }}>Kiosk.</h2>
+        <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+          <button onClick={() => navigate('/profile')} className="btn btn-outline" style={{ width: 'auto' }}>My Profile</button>
+          <button onClick={handleLogout} className="btn btn-black" style={{ width: 'auto' }}>Logout</button>
         </div>
       </nav>
 
       <div className="content-area">
-        <h1>{firstName ? `${firstName}'s Dashboard` : 'User Dashboard'}</h1>
-        <p>Browse our latest products below!</p>
-        
-        <div style={{ marginTop: '2rem' }}>
-          <h2>Product Catalogue</h2>
-          
-          {/* isAdmin is false here, so no edit/delete buttons appear */}
-          <ProductList 
-            products={products} 
-            isAdmin={false} 
-            currentPage={page}
-            totalPages={totalPages}
-            onPageChange={(newPage) => setPage(newPage)}
-          />
+        {/* Clean, welcoming header */}
+        <div style={{ marginBottom: '3rem' }}>
+          <h1>Welcome back, {firstName || 'User'}.</h1>
+          <p style={{ fontSize: '1.1rem' }}>Browse our latest catalogue below.</p>
         </div>
+        
+        <ProductList 
+          products={products} 
+          isAdmin={false} 
+          currentPage={page}
+          totalPages={totalPages}
+          onPageChange={(newPage) => setPage(newPage)}
+        />
       </div>
     </div>
   );

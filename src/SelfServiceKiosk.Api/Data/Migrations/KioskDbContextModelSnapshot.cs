@@ -237,6 +237,9 @@ namespace SelfServiceKiosk.Api.Data.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<DateTime>("Timestamp")
+                        .HasColumnType("datetime2");
+
                     b.Property<decimal>("TransactionAmount")
                         .HasColumnType("decimal(18,2)");
 

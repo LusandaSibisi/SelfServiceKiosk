@@ -112,29 +112,26 @@ const AddProductForm: React.FC<AddProductFormProps> = ({ onProductSaved, initial
     }
   };
 
+  // Just update the return statement in AddProductForm.tsx
   return (
-    <div className="card" style={{ marginBottom: '2rem', backgroundColor: 'var(--white)', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', maxWidth: '800px', margin: '0 auto 2rem auto' }}>
-      <h2 style={{ textAlign: 'center', color: initialData ? '#d97706' : 'var(--primary-blue)' }}>
-        {initialData ? '✏️ Edit Product' : '➕ Add New Product'}
+    <div className="card" style={{ marginBottom: '3rem', backgroundColor: 'var(--card-bg)', padding: '2rem' }}>
+      <h2 style={{ textAlign: 'left', marginBottom: '2rem', color: initialData ? 'var(--primary)' : 'var(--text-main)' }}>
+        {initialData ? 'Edit Product Details' : 'Create New Product'}
       </h2>
       
-      {error && <div style={{ color: '#dc2626', backgroundColor: '#fee2e2', padding: '10px', borderRadius: '5px', marginBottom: '1rem', textAlign: 'center' }}>{error}</div>}
-      {success && <div style={{ color: '#166534', backgroundColor: '#dcfce7', padding: '10px', borderRadius: '5px', marginBottom: '1rem', textAlign: 'center' }}>{success}</div>}
+      {error && <div style={{ color: 'var(--danger)', backgroundColor: '#FEE2E2', padding: '1rem', borderRadius: '8px', marginBottom: '1.5rem' }}>{error}</div>}
+      {success && <div style={{ color: 'var(--success)', backgroundColor: '#D1FAE5', padding: '1rem', borderRadius: '8px', marginBottom: '1.5rem' }}>{success}</div>}
       
-      <form onSubmit={handleSubmit} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
+      <form onSubmit={handleSubmit} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem' }}>
         
-        {/* IMAGE UPLOAD SECTION - Now always visible! */}
-        <div style={{ gridColumn: 'span 2', display: 'flex', alignItems: 'center', gap: '1rem', padding: '1rem', backgroundColor: '#f8fafc', borderRadius: '8px' }}>
-          <img 
-            src={previewUrl || getImageUrl(currentImage)} 
-            alt="Product" 
-            style={{ width: '80px', height: '80px', objectFit: 'cover', borderRadius: '5px', border: '1px solid #ccc' }} 
-          />
+        {/* IMAGE UPLOAD SECTION */}
+        <div style={{ gridColumn: 'span 2', display: 'flex', alignItems: 'center', gap: '2rem', padding: '1.5rem', backgroundColor: 'var(--bg-main)', borderRadius: '12px' }}>
+          <img src={previewUrl || getImageUrl(currentImage)} alt="Product" style={{ width: '120px', height: '120px', objectFit: 'contain', borderRadius: '8px', backgroundColor: 'white', border: '1px solid var(--border-color)' }} />
           <div>
-            <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '5px' }}>
-              {initialData ? 'Change Product Image' : 'Upload Product Image'}
+            <label style={{ display: 'block', fontWeight: '600', marginBottom: '0.5rem', color: 'var(--text-main)' }}>
+              {initialData ? 'Update Product Image' : 'Upload Product Image'}
             </label>
-            <input type="file" accept=".jpg, .jpeg, .png" onChange={handleFileSelect} />
+            <input type="file" accept=".jpg, .jpeg, .png" onChange={handleFileSelect} style={{ fontSize: '0.9rem' }} />
           </div>
         </div>
 
@@ -163,14 +160,14 @@ const AddProductForm: React.FC<AddProductFormProps> = ({ onProductSaved, initial
 
         <div className="form-group" style={{ gridColumn: 'span 2' }}>
           <label>Description</label>
-          <textarea className="form-control" value={description} onChange={(e) => setDescription(e.target.value)} rows={3} />
+          <textarea className="form-control" value={description} onChange={(e) => setDescription(e.target.value)} rows={4} />
         </div>
 
-        <div style={{ gridColumn: 'span 2', display: 'flex', gap: '1rem', justifyContent: 'center', marginTop: '1rem' }}>
+        <div style={{ gridColumn: 'span 2', display: 'flex', gap: '1rem', marginTop: '1rem' }}>
           <button type="submit" className="btn btn-primary" style={{ width: '200px' }} disabled={isUploading}>
             {isUploading ? 'Saving...' : (initialData ? 'Save Changes' : 'Create Product')}
           </button>
-          <button type="button" onClick={onCancel} className="btn btn-black" style={{ width: '200px' }} disabled={isUploading}>
+          <button type="button" onClick={onCancel} className="btn btn-outline" style={{ width: '200px' }} disabled={isUploading}>
             Cancel
           </button>
         </div>
