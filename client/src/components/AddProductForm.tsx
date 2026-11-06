@@ -112,7 +112,7 @@ const AddProductForm: React.FC<AddProductFormProps> = ({ onProductSaved, initial
     }
   };
 
-  // Just update the return statement in AddProductForm.tsx
+
   return (
     <div className="card" style={{ marginBottom: '3rem', backgroundColor: 'var(--card-bg)', padding: '2rem' }}>
       <h2 style={{ textAlign: 'left', marginBottom: '2rem', color: initialData ? 'var(--primary)' : 'var(--text-main)' }}>

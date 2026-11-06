@@ -68,7 +68,7 @@ const Wallet = () => {
       {/* Wallet Balance Card */}
       <div className="card" style={{ backgroundColor: 'var(--primary)', color: 'white', textAlign: 'center', padding: '3rem 1rem', marginBottom: '2rem' }}>
         <p style={{ color: 'rgba(255,255,255,0.8)', fontSize: '1.1rem', marginBottom: '0.5rem' }}>Available Balance</p>
-        <h1 style={{ fontSize: '3.5rem', margin: 0, fontWeight: '800' }}>{formatZAR(balance)}</h1>
+        <h1 style={{ color: 'rgba(255,255,255,0.8)', fontSize: '3.5rem', margin: 0, fontWeight: '800' }}>{formatZAR(balance)}</h1>
         <button 
           onClick={() => setIsModalOpen(true)} 
           className="btn" 

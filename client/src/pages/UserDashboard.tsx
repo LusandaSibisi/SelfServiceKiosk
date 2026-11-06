@@ -18,9 +18,9 @@ const UserDashboard = () => {
 
   const fetchProducts = async (currentPage: number) => {
     try {
-      const res = await apiClient.get(`/products/public?page=${currentPage}&pageSize=8`);
+      const res = await apiClient.get(`/products/public?page=${currentPage}&pageSize=9`);
       setProducts(res.data.items);
-      setTotalPages(Math.ceil(res.data.totalCount / 8));
+      setTotalPages(Math.ceil(res.data.totalCount / 9));
     } catch (error) {
       console.error("Could not fetch products", error);
     }
@@ -58,7 +58,7 @@ const UserDashboard = () => {
         <h2 style={{ margin: 0, color: 'var(--primary)', fontWeight: '800', letterSpacing: '-0.5px' }}>Kiosk.</h2>
         
         {/* Navbar Tabs */}
-        <div style={{ display: 'flex', gap: '2rem', alignItems: 'center' }}>
+        <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
           <button 
             onClick={() => setActiveTab('catalogue')} 
             style={{ background: 'none', border: 'none', fontSize: '1rem', fontWeight: activeTab === 'catalogue' ? '700' : '500', color: activeTab === 'catalogue' ? 'var(--primary)' : 'var(--text-muted)', cursor: 'pointer' }}
