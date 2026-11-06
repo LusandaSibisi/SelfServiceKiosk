@@ -1,12 +1,10 @@
 import React from 'react';
 
 export const getImageUrl = (path: string) => {
-  if (!path) return 'https://placehold.co/150x150?text=No+Image';
+  if (!path) return 'https://placehold.co/300x300/F1F5F9/64748B?text=No+Image';
   if (path.startsWith('http')) return path;
   return `https://localhost:7243${path}`;
 };
-
-
 
 interface Product {
   productId: number;
@@ -26,13 +24,14 @@ interface ProductListProps {
   onDeactivate?: (id: number) => void;
   onReactivate?: (id: number) => void;
   onEdit?: (product: Product) => void;
+  onProductClick?: (product: Product) => void; // <-- NEW: Handle clicks for User view
   currentPage: number;
   totalPages: number;
   onPageChange: (newPage: number) => void;
 }
 
 const ProductList: React.FC<ProductListProps> = ({ 
-  products, isAdmin, onDeactivate, onReactivate, onEdit, currentPage, totalPages, onPageChange
+  products, isAdmin, onDeactivate, onReactivate, onEdit, onProductClick, currentPage, totalPages, onPageChange
 }) => {
   return (
     <div>
@@ -44,15 +43,28 @@ const ProductList: React.FC<ProductListProps> = ({
             const isInStock = product.inStock !== undefined ? product.inStock : (product.stockQuantity ?? 0) > 0;
 
             return (
-              <div key={product.productId} className="card" style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', opacity: product.isActive === false ? 0.6 : 1 }}>
+              <div 
+                key={product.productId} 
+                className="card" 
+                onClick={() => !isAdmin && onProductClick && onProductClick(product)} // <-- Make clickable for Users
+                style={{ 
+                  padding: '1.5rem', 
+                  display: 'flex', 
+                  flexDirection: 'column', 
+                  opacity: product.isActive === false ? 0.6 : 1,
+                  cursor: !isAdmin ? 'pointer' : 'default', // Show hand cursor for users
+                  transition: 'transform 0.2s, box-shadow 0.2s',
+                }}
+                // Add a hover effect only for users
+                onMouseEnter={(e) => { if(!isAdmin) { e.currentTarget.style.transform = 'translateY(-4px)'; e.currentTarget.style.boxShadow = 'var(--shadow-hover)'; } }}
+                onMouseLeave={(e) => { if(!isAdmin) { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = 'var(--shadow)'; } }}
+              >
                 
-                {/* Image Container with soft gray background */}
                 <div style={{ backgroundColor: '#F8FAFC', borderRadius: '12px', padding: '1rem', marginBottom: '1.5rem', display: 'flex', justifyContent: 'center' }}>
                   <img src={getImageUrl(product.productImage)} alt={product.name} style={{ width: '100%', height: '180px', objectFit: 'contain' }} />
                 </div>
 
                 <div style={{ flexGrow: 1 }}>
-                  {/* Stock Badge */}
                   <span style={{ 
                     display: 'inline-block', padding: '0.25rem 0.75rem', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 'bold', marginBottom: '0.75rem',
                     backgroundColor: isInStock ? '#D1FAE5' : '#FEE2E2', 
@@ -87,7 +99,6 @@ const ProductList: React.FC<ProductListProps> = ({
         )}
       </div>
 
-      {/* Modern Pagination */}
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '1rem', marginTop: '3rem' }}>
         <button disabled={currentPage === 1} onClick={() => onPageChange(currentPage - 1)} className="btn btn-outline" style={{ width: 'auto', opacity: currentPage === 1 ? 0.5 : 1 }}>Previous</button>
         <span style={{ fontWeight: '600', color: 'var(--text-muted)' }}>Page {currentPage} of {totalPages || 1}</span>
