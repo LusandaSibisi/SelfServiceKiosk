@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import apiClient from '../api/apiClient';
 import ProductList from '../components/ProductList';
 import AddProductForm from '../components/AddProductForm';
+import Modal from '../components/Modal'; 
 
 const AdminDashboard = () => {
   const [products, setProducts] = useState<any[]>([]);
@@ -17,9 +18,9 @@ const AdminDashboard = () => {
 
   const fetchProducts = async (currentPage: number) => {
     try {
-      const res = await apiClient.get(`/products?page=${currentPage}&pageSize=8`);
+      const res = await apiClient.get(`/products?page=${currentPage}&pageSize=9`);
       setProducts(res.data.items);
-      setTotalPages(Math.ceil(res.data.totalCount / 8)); 
+      setTotalPages(Math.ceil(res.data.totalCount / 9)); 
     } catch (error) {
       console.error("Could not fetch products", error);
     }
@@ -84,13 +85,19 @@ const AdminDashboard = () => {
           )}
         </div>
         
-        {(isAddingNew || editingProduct) && (
+        {/* THE NEW MODAL WRAPPER */}
+        <Modal 
+          isOpen={isAddingNew || !!editingProduct} 
+          onClose={() => { setIsAddingNew(false); setEditingProduct(null); }}
+          title={editingProduct ? 'Edit Product' : 'Add New Product'}
+          maxWidth="800px" // Wide enough for the 2-column form
+        >
           <AddProductForm 
             onProductSaved={handleSaveSuccess} 
             initialData={editingProduct}
             onCancel={() => { setIsAddingNew(false); setEditingProduct(null); }}
           />
-        )}
+        </Modal>
 
         <ProductList 
           products={products} 

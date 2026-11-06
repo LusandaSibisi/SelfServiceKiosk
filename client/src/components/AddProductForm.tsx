@@ -48,12 +48,11 @@ const AddProductForm: React.FC<AddProductFormProps> = ({ onProductSaved, initial
     fetchCategories();
   }, []);
 
-  // Just select the file and create a local preview. We upload on submit!
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
       setSelectedFile(file);
-      setPreviewUrl(URL.createObjectURL(file)); // Create a temporary local URL for preview
+      setPreviewUrl(URL.createObjectURL(file)); 
     }
   };
 
@@ -75,15 +74,13 @@ const AddProductForm: React.FC<AddProductFormProps> = ({ onProductSaved, initial
     try {
       let productId = initialData?.productId;
 
-      // STEP 1: Create or Update the Product
       if (initialData) {
         await apiClient.put(`/products/${productId}`, payload);
       } else {
         const createRes = await apiClient.post('/products', payload);
-        productId = createRes.data.productId; // Get the new ID!
+        productId = createRes.data.productId; 
       }
 
-      // STEP 2: If a new image was selected, upload it now
       if (selectedFile && productId) {
         const formData = new FormData();
         formData.append('file', selectedFile);
@@ -95,7 +92,6 @@ const AddProductForm: React.FC<AddProductFormProps> = ({ onProductSaved, initial
 
       setSuccess(initialData ? 'Product updated successfully!' : 'Product added successfully!');
       
-      // Only trigger the parent refresh AFTER both steps are done
       setTimeout(() => {
         onProductSaved(); 
       }, 500);
@@ -112,21 +108,16 @@ const AddProductForm: React.FC<AddProductFormProps> = ({ onProductSaved, initial
     }
   };
 
-
   return (
-    <div className="card" style={{ marginBottom: '3rem', backgroundColor: 'var(--card-bg)', padding: '2rem' }}>
-      <h2 style={{ textAlign: 'left', marginBottom: '2rem', color: initialData ? 'var(--primary)' : 'var(--text-main)' }}>
-        {initialData ? 'Edit Product Details' : 'Create New Product'}
-      </h2>
-      
+    <div>
       {error && <div style={{ color: 'var(--danger)', backgroundColor: '#FEE2E2', padding: '1rem', borderRadius: '8px', marginBottom: '1.5rem' }}>{error}</div>}
       {success && <div style={{ color: 'var(--success)', backgroundColor: '#D1FAE5', padding: '1rem', borderRadius: '8px', marginBottom: '1.5rem' }}>{success}</div>}
       
-      <form onSubmit={handleSubmit} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem' }}>
+      <form onSubmit={handleSubmit} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
         
         {/* IMAGE UPLOAD SECTION */}
-        <div style={{ gridColumn: 'span 2', display: 'flex', alignItems: 'center', gap: '2rem', padding: '1.5rem', backgroundColor: 'var(--bg-main)', borderRadius: '12px' }}>
-          <img src={previewUrl || getImageUrl(currentImage)} alt="Product" style={{ width: '120px', height: '120px', objectFit: 'contain', borderRadius: '8px', backgroundColor: 'white', border: '1px solid var(--border-color)' }} />
+        <div style={{ gridColumn: 'span 2', display: 'flex', alignItems: 'center', gap: '1.5rem', padding: '1rem', backgroundColor: 'var(--bg-main)', borderRadius: '12px' }}>
+          <img src={previewUrl || getImageUrl(currentImage)} alt="Product" style={{ width: '100px', height: '100px', objectFit: 'contain', borderRadius: '8px', backgroundColor: 'white', border: '1px solid var(--border-color)' }} />
           <div>
             <label style={{ display: 'block', fontWeight: '600', marginBottom: '0.5rem', color: 'var(--text-main)' }}>
               {initialData ? 'Update Product Image' : 'Upload Product Image'}
@@ -160,7 +151,7 @@ const AddProductForm: React.FC<AddProductFormProps> = ({ onProductSaved, initial
 
         <div className="form-group" style={{ gridColumn: 'span 2' }}>
           <label>Description</label>
-          <textarea className="form-control" value={description} onChange={(e) => setDescription(e.target.value)} rows={4} />
+          <textarea className="form-control" value={description} onChange={(e) => setDescription(e.target.value)} rows={3} />
         </div>
 
         <div style={{ gridColumn: 'span 2', display: 'flex', gap: '1rem', marginTop: '1rem' }}>
