@@ -99,9 +99,7 @@ public class ProductsController : ControllerBase
         return Ok(new { page, pageSize, totalCount = total, items });
     }
 
-    // ========================================================================
-    // NEW: Fetch ALL Active Products for the Public User Dashboard
-    // ========================================================================
+   
     /// <summary>Fetches ALL active products (no category filter) for the public catalogue.</summary>
     [HttpGet("public")]
     [AllowAnonymous] // <--- Allows normal users to see the catalogue
