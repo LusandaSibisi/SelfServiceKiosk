@@ -21,6 +21,8 @@ public class Transaction
 
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
 
+    public decimal BalanceAfterTransaction { get; set; }
+
     // Navigation Property
     public User User { get; set; } = null!;
     public Order? Order { get; set; }

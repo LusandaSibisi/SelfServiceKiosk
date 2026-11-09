@@ -23,18 +23,24 @@ public class WalletService : IWalletService
 
     public async Task<WalletBalanceDto> TopUpAsync(int userId, TopUpRequestDto request, CancellationToken cancellationToken = default)
     {
+        // 1. Get the CURRENT balance BEFORE this transaction
+        var currentBalance = await _repository.GetBalanceAsync(userId, cancellationToken);
+
+        // 2. Calculate what the new balance WILL BE
+        var newBalance = currentBalance + request.Amount;
+
+        // 3. Create the transaction and attach the new balance
         var transaction = new Transaction
         {
             UserId = userId,
             TransactionAmount = request.Amount,
             TransactionType = "Credit",
             Reference = "Wallet Top-up",
-            Timestamp = DateTime.UtcNow
+            Timestamp = DateTime.UtcNow,
+            BalanceAfterTransaction = newBalance 
         };
 
         await _repository.AddTransactionAsync(transaction, cancellationToken);
-
-        var newBalance = await _repository.GetBalanceAsync(userId, cancellationToken);
 
         _logger.LogInformation(
             "Wallet top-up: UserId={UserId}, Timestamp={Timestamp}, Amount={Amount}, NewBalance={NewBalance}",
@@ -58,7 +64,8 @@ public class WalletService : IWalletService
             Amount = t.TransactionAmount,
             TransactionType = t.TransactionType,
             Reference = t.Reference,
-            Timestamp = t.Timestamp
+            Timestamp = t.Timestamp,
+            BalanceAfterTransaction = t.BalanceAfterTransaction 
         }).ToList();
 
         return (dtos, total);

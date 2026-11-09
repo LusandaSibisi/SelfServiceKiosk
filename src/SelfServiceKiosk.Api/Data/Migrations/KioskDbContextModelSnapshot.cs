@@ -229,6 +229,9 @@ namespace SelfServiceKiosk.Api.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("TransactionId"));
 
+                    b.Property<decimal>("BalanceAfterTransaction")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<int?>("OrderId")
                         .HasColumnType("int");
 
