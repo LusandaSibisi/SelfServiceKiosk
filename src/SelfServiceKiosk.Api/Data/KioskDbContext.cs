@@ -29,5 +29,10 @@ public class KioskDbContext : DbContext
 
         // Picks up every IEntityTypeConfiguration<T> in this project automatically.
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(KioskDbContext).Assembly);
+
+        // Explicitly configure decimal precision for the new running balance column
+        modelBuilder.Entity<Transaction>()
+            .Property(t => t.BalanceAfterTransaction)
+            .HasColumnType("decimal(18,2)");
     }
 }
