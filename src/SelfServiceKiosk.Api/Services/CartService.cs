@@ -15,7 +15,8 @@ public class CartService : ICartService
 
     public async Task<CartResponseDto> GetCartAsync(int userId, CancellationToken cancellationToken = default)
     {
-        var items = await _repository.GetCartItemsAsync(userId, cancellationToken);
+        // THE FIX: Added ?? new List<Basket>() to prevent null reference exceptions
+        var items = await _repository.GetCartItemsAsync(userId, cancellationToken) ?? new List<Basket>();
 
         var response = new CartResponseDto();
 
