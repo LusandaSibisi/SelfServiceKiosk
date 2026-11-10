@@ -60,7 +60,7 @@ const UserDashboard = () => {
       <nav className="navbar">
         <h2 style={{ margin: 0, color: 'var(--primary)', fontWeight: '800', letterSpacing: '-0.5px' }}>Kiosk.</h2>
         
-        <div style={{ display: 'flex', gap: '2rem', alignItems: 'center' }}>
+        <div style={{ display: 'flex', gap: '2rem', alignItems: 'center', marginLeft: '7rem' }}>
           <button onClick={() => setActiveTab('catalogue')} style={{ background: 'none', border: 'none', fontSize: '1rem', fontWeight: activeTab === 'catalogue' ? '700' : '500', color: activeTab === 'catalogue' ? 'var(--primary)' : 'var(--text-muted)', cursor: 'pointer' }}>Catalogue</button>
           <button onClick={() => setActiveTab('wallet')} style={{ background: 'none', border: 'none', fontSize: '1rem', fontWeight: activeTab === 'wallet' ? '700' : '500', color: activeTab === 'wallet' ? 'var(--primary)' : 'var(--text-muted)', cursor: 'pointer' }}>Wallet</button>
         </div>

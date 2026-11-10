@@ -128,7 +128,7 @@ const AddProductForm: React.FC<AddProductFormProps> = ({ onProductSaved, initial
 
         <div className="form-group">
           <label>Product Name *</label>
-          <input type="text" className="form-control" value={name} onChange={(e) => setName(e.target.value)} required maxLength={100} />
+          <input type="text" className="form-control" value={name} onChange={(e) => setName(e.target.value)} required maxLength={100} placeholder="Product Name"/>
         </div>
         
         <div className="form-group">
@@ -141,17 +141,17 @@ const AddProductForm: React.FC<AddProductFormProps> = ({ onProductSaved, initial
 
         <div className="form-group">
           <label>Price (R) *</label>
-          <input type="number" step="0.01" min="0.01" className="form-control" value={price} onChange={(e) => setPrice(e.target.value)} required />
+          <input type="number" step="0.01" min="0.01" className="form-control" value={price} onChange={(e) => setPrice(e.target.value)} required placeholder="Price"/>
         </div>
 
         <div className="form-group">
           <label>Stock Quantity *</label>
-          <input type="number" min="0" className="form-control" value={stockQuantity} onChange={(e) => setStockQuantity(e.target.value)} required />
+          <input type="number" min="0" className="form-control" value={stockQuantity} onChange={(e) => setStockQuantity(e.target.value)} required placeholder="Stock Quantity"/>
         </div>
 
         <div className="form-group" style={{ gridColumn: 'span 2' }}>
           <label>Description</label>
-          <textarea className="form-control" value={description} onChange={(e) => setDescription(e.target.value)} rows={3} />
+          <textarea className="form-control" value={description} onChange={(e) => setDescription(e.target.value)} rows={3} placeholder="Product Description"/>
         </div>
 
         <div style={{ gridColumn: 'span 2', display: 'flex', gap: '1rem', marginTop: '1rem' }}>
