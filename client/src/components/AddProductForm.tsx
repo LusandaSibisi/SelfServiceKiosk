@@ -51,6 +51,19 @@ const AddProductForm: React.FC<AddProductFormProps> = ({ onProductSaved, initial
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      const validTypes = ['image/jpeg', 'image/png', 'image/jpg'];
+      if (!validTypes.includes(file.type)) {
+        setError('Invalid file type. Only JPG and PNG are allowed.');
+        e.target.value = ''; 
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        setError('File size exceeds the 5MB limit.');
+        e.target.value = '';
+        return;
+      }
+
+      setError(''); 
       setSelectedFile(file);
       setPreviewUrl(URL.createObjectURL(file)); 
     }
@@ -60,6 +73,25 @@ const AddProductForm: React.FC<AddProductFormProps> = ({ onProductSaved, initial
     e.preventDefault();
     setError('');
     setSuccess('');
+
+    // 👇 NEW: Custom Frontend Validation 👇
+    if (!name.trim()) {
+      setError('Product Name is required.');
+      return;
+    }
+    if (!categoryId) {
+      setError('Please select a Category.');
+      return;
+    }
+    if (!price || isNaN(parseFloat(price)) || parseFloat(price) <= 0) {
+      setError('Price is required and must be greater than 0.');
+      return;
+    }
+    if (!stockQuantity || isNaN(parseInt(stockQuantity)) || parseInt(stockQuantity) < 0) {
+      setError('Stock Quantity is required and cannot be negative.');
+      return;
+    }
+
     setIsUploading(true);
 
     const payload = {
@@ -78,7 +110,7 @@ const AddProductForm: React.FC<AddProductFormProps> = ({ onProductSaved, initial
         await apiClient.put(`/products/${productId}`, payload);
       } else {
         const createRes = await apiClient.post('/products', payload);
-        productId = createRes.data.productId; 
+        productId = createRes.data.productId;
       }
 
       if (selectedFile && productId) {
@@ -97,11 +129,17 @@ const AddProductForm: React.FC<AddProductFormProps> = ({ onProductSaved, initial
       }, 500);
 
     } catch (err: any) {
-      if (err.response?.status === 400 && err.response.data.errors) {
-        const errorMessages = Object.values(err.response.data.errors).flat().join(' ');
-        setError(errorMessages || 'Please check your input.');
+      if (err.response) {
+        if (err.response.data.errors) {
+          const errorMessages = Object.values(err.response.data.errors).flat().join(' ');
+          setError(errorMessages || 'Please check your input.');
+        } else if (err.response.data.title) {
+          setError(err.response.data.title);
+        } else {
+          setError('Something went wrong. Please try again.');
+        }
       } else {
-        setError('Something went wrong. Please try again.');
+        setError('Network error. Please check your connection.');
       }
     } finally {
       setIsUploading(false);
@@ -110,10 +148,11 @@ const AddProductForm: React.FC<AddProductFormProps> = ({ onProductSaved, initial
 
   return (
     <div>
-      {error && <div style={{ color: 'var(--danger)', backgroundColor: '#FEE2E2', padding: '1rem', borderRadius: '8px', marginBottom: '1.5rem' }}>{error}</div>}
+      {error && <div style={{ color: 'var(--danger)', backgroundColor: '#FEE2E2', padding: '1rem', borderRadius: '8px', marginBottom: '1.5rem', fontWeight: 'bold' }}>{error}</div>}
       {success && <div style={{ color: 'var(--success)', backgroundColor: '#D1FAE5', padding: '1rem', borderRadius: '8px', marginBottom: '1.5rem' }}>{success}</div>}
       
-      <form onSubmit={handleSubmit} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
+      {/* 👇 ADDED noValidate HERE 👇 */}
+      <form onSubmit={handleSubmit} noValidate style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
         
         {/* IMAGE UPLOAD SECTION */}
         <div style={{ gridColumn: 'span 2', display: 'flex', alignItems: 'center', gap: '1.5rem', padding: '1rem', backgroundColor: 'var(--bg-main)', borderRadius: '12px' }}>
@@ -128,12 +167,14 @@ const AddProductForm: React.FC<AddProductFormProps> = ({ onProductSaved, initial
 
         <div className="form-group">
           <label>Product Name *</label>
-          <input type="text" className="form-control" value={name} onChange={(e) => setName(e.target.value)} required maxLength={100} placeholder="Product Name"/>
+          {/* Removed required attribute */}
+          <input type="text" className="form-control" value={name} onChange={(e) => setName(e.target.value)} maxLength={100} />
         </div>
         
         <div className="form-group">
           <label>Category *</label>
-          <select className="form-control" value={categoryId} onChange={(e) => setCategoryId(e.target.value)} required>
+          {/* Removed required attribute */}
+          <select className="form-control" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
             <option value="">Select a category</option>
             {categories.map((c: any) => <option key={c.categoryId} value={c.categoryId}>{c.name}</option>)}
           </select>
@@ -141,17 +182,19 @@ const AddProductForm: React.FC<AddProductFormProps> = ({ onProductSaved, initial
 
         <div className="form-group">
           <label>Price (R) *</label>
-          <input type="number" step="0.01" min="0.01" className="form-control" value={price} onChange={(e) => setPrice(e.target.value)} required placeholder="Price"/>
+          {/* Removed required attribute */}
+          <input type="number" step="0.01" min="0.01" className="form-control" value={price} onChange={(e) => setPrice(e.target.value)} />
         </div>
 
         <div className="form-group">
           <label>Stock Quantity *</label>
-          <input type="number" min="0" className="form-control" value={stockQuantity} onChange={(e) => setStockQuantity(e.target.value)} required placeholder="Stock Quantity"/>
+          {/* Removed required attribute */}
+          <input type="number" min="0" className="form-control" value={stockQuantity} onChange={(e) => setStockQuantity(e.target.value)} />
         </div>
 
         <div className="form-group" style={{ gridColumn: 'span 2' }}>
-          <label>Description *</label>
-          <textarea className="form-control" value={description} onChange={(e) => setDescription(e.target.value)} rows={3} required placeholder="Product Description"/>
+          <label>Description</label>
+          <textarea className="form-control" value={description} onChange={(e) => setDescription(e.target.value)} rows={3} />
         </div>
 
         <div style={{ gridColumn: 'span 2', display: 'flex', gap: '1rem', marginTop: '1rem' }}>
