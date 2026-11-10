@@ -79,7 +79,8 @@ public class ProductRepository : IProductRepository
                 Description = p.Description ?? string.Empty,
                 Price = p.Price,
                 ProductImage = p.ProductImage ?? string.Empty,
-                InStock = p.StockQuantity > 0
+                InStock = p.StockQuantity > 0,
+                StockQuantity = p.StockQuantity
             })
             .ToListAsync(cancellationToken);
 
@@ -106,7 +107,8 @@ public class ProductRepository : IProductRepository
                 Description = p.Description ?? string.Empty,
                 Price = p.Price,
                 ProductImage = p.ProductImage ?? string.Empty,
-                InStock = p.StockQuantity > 0 // We still tell the UI if it's in stock or not
+                InStock = p.StockQuantity > 0,
+                StockQuantity = p.StockQuantity 
             })
             .ToListAsync(cancellationToken);
 

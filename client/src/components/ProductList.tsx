@@ -14,7 +14,7 @@ interface Product {
   productImage: string;
   categoryId: number;
   inStock?: boolean;      
-  stockQuantity?: number; 
+  stockQuantity?: number; // Admin gets this
   isActive: boolean;
 }
 
@@ -41,6 +41,8 @@ const ProductList: React.FC<ProductListProps> = ({
         ) : (
           products.map((product) => {
             const isInStock = product.inStock !== undefined ? product.inStock : (product.stockQuantity ?? 0) > 0;
+            // Get the quantity, fallback to 0 if undefined
+            const quantity = product.stockQuantity ?? 0;
 
             return (
               <div 
@@ -52,10 +54,9 @@ const ProductList: React.FC<ProductListProps> = ({
                   display: 'flex', 
                   flexDirection: 'column', 
                   opacity: product.isActive === false ? 0.6 : 1,
-                  cursor: !isAdmin ? 'pointer' : 'default', // Show hand cursor for users
+                  cursor: !isAdmin ? 'pointer' : 'default',
                   transition: 'transform 0.2s, box-shadow 0.2s',
                 }}
-                // Add a hover effect only for users
                 onMouseEnter={(e) => { if(!isAdmin) { e.currentTarget.style.transform = 'translateY(-4px)'; e.currentTarget.style.boxShadow = 'var(--shadow-hover)'; } }}
                 onMouseLeave={(e) => { if(!isAdmin) { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = 'var(--shadow)'; } }}
               >
@@ -65,12 +66,13 @@ const ProductList: React.FC<ProductListProps> = ({
                 </div>
 
                 <div style={{ flexGrow: 1 }}>
+                  {/* UPDATED: Stock Badge shows exact quantity */}
                   <span style={{ 
                     display: 'inline-block', padding: '0.25rem 0.75rem', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 'bold', marginBottom: '0.75rem',
                     backgroundColor: isInStock ? '#D1FAE5' : '#FEE2E2', 
                     color: isInStock ? '#065F46' : '#991B1B'
                   }}>
-                    {isInStock ? 'In Stock' : 'Out of Stock'}
+                    {isInStock ? `In Stock: ${quantity}` : 'Out of Stock'}
                   </span>
 
                   <h3 style={{ fontSize: '1.1rem', fontWeight: '600', marginBottom: '0.5rem', lineHeight: '1.3' }}>{product.name}</h3>
