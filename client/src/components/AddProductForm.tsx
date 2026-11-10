@@ -150,8 +150,8 @@ const AddProductForm: React.FC<AddProductFormProps> = ({ onProductSaved, initial
         </div>
 
         <div className="form-group" style={{ gridColumn: 'span 2' }}>
-          <label>Description</label>
-          <textarea className="form-control" value={description} onChange={(e) => setDescription(e.target.value)} rows={3} placeholder="Product Description"/>
+          <label>Description *</label>
+          <textarea className="form-control" value={description} onChange={(e) => setDescription(e.target.value)} rows={3} required placeholder="Product Description"/>
         </div>
 
         <div style={{ gridColumn: 'span 2', display: 'flex', gap: '1rem', marginTop: '1rem' }}>
