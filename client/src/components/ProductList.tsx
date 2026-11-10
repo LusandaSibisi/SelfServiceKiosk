@@ -24,7 +24,7 @@ interface ProductListProps {
   onDeactivate?: (id: number) => void;
   onReactivate?: (id: number) => void;
   onEdit?: (product: Product) => void;
-  onProductClick?: (product: Product) => void; // <-- NEW: Handle clicks for User view
+  onProductClick?: (product: Product) => void; 
   currentPage: number;
   totalPages: number;
   onPageChange: (newPage: number) => void;
@@ -46,7 +46,7 @@ const ProductList: React.FC<ProductListProps> = ({
               <div 
                 key={product.productId} 
                 className="card" 
-                onClick={() => !isAdmin && onProductClick && onProductClick(product)} // <-- Make clickable for Users
+                onClick={() => !isAdmin && onProductClick && onProductClick(product)} 
                 style={{ 
                   padding: '1.5rem', 
                   display: 'flex', 

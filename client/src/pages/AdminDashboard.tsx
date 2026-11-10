@@ -64,7 +64,7 @@ const AdminDashboard = () => {
   return (
     <div className="dashboard-layout">
       <nav className="navbar">
-        <h2 style={{ margin: 0, color: 'var(--text-main)', fontWeight: '800', letterSpacing: '-0.5px' }}>Admin Console.</h2>
+        <h2 style={{ margin: 0, color: 'var(--primary)', fontWeight: '800', letterSpacing: '-0.5px' }}>Admin Console.</h2>
         <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
           <button onClick={() => navigate('/profile')} className="btn btn-outline" style={{ width: 'auto' }}>My Profile</button>
           <button onClick={handleLogout} className="btn btn-black" style={{ width: 'auto' }}>Logout</button>

@@ -45,8 +45,8 @@ const Login = () => {
   return (
     <div className="auth-container">
       <div className="card">
-        <h1 style={{ textAlign: 'center' }}>Self Service Kiosk</h1>
-        <h2 style={{ textAlign: 'center' }}>Welcome!</h2>
+        <h1 style={{ textAlign: 'center', margin: 0, color: 'var(--primary)', fontWeight: '800', letterSpacing: '-0.5px' }}>Self Service Kiosk</h1>
+        <h2 style={{ textAlign: 'center', margin: 0, color: 'var(--primary)', fontWeight: '650', letterSpacing: '-0.5px' }}>Welcome!</h2>
         <p style={{ textAlign: 'center', marginBottom: '2rem' }}>Log in to your kiosk account.</p>
         
         <ErrorMessage message={error} />
