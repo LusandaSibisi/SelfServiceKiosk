@@ -74,7 +74,7 @@ const AddProductForm: React.FC<AddProductFormProps> = ({ onProductSaved, initial
     setError('');
     setSuccess('');
 
-    // 👇 NEW: Custom Frontend Validation 👇
+    //  Custom Frontend Validation for errors
     if (!name.trim()) {
       setError('Product Name is required.');
       return;
@@ -151,7 +151,7 @@ const AddProductForm: React.FC<AddProductFormProps> = ({ onProductSaved, initial
       {error && <div style={{ color: 'var(--danger)', backgroundColor: '#FEE2E2', padding: '1rem', borderRadius: '8px', marginBottom: '1.5rem', fontWeight: 'bold' }}>{error}</div>}
       {success && <div style={{ color: 'var(--success)', backgroundColor: '#D1FAE5', padding: '1rem', borderRadius: '8px', marginBottom: '1.5rem' }}>{success}</div>}
       
-      {/* 👇 ADDED noValidate HERE 👇 */}
+      {/*  ADDED noValidate HERE  */}
       <form onSubmit={handleSubmit} noValidate style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
         
         {/* IMAGE UPLOAD SECTION */}
