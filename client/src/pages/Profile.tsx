@@ -74,7 +74,7 @@ const Profile = () => {
   return (
     <div className="dashboard-layout">
       <nav className="navbar">
-        <h2 style={{ margin: 0, color: 'var(--primary-blue)' }}>Kiosk Portal</h2>
+        <h2 style={{ margin: 0, color: 'var(--primary)', fontWeight: '800', letterSpacing: '-0.5px' }}>Profile.</h2>
         <div style={{ display: 'flex', gap: '1rem' }}>
           <button onClick={() => navigate(-1)} className="btn btn-primary" style={{ width: 'auto' }}>Back</button>
           <button onClick={handleLogout} className="btn btn-black">Logout</button>

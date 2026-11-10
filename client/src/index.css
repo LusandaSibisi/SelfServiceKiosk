@@ -138,10 +138,23 @@ p { color: var(--text-muted); margin-bottom: 1rem; }
 .form-control {
   width: 100%;
   padding: 0.75rem 1rem;
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
   font-size: 1rem;
-  background-color: var(--card-bg);
+  border: 1px var(--border-color) solid;
+  border: none;  
   transition: border-color 0.2s, box-shadow 0.2s;
   font-family: inherit; /* <--- ADD THIS LINE */
+}
+
+.password-wrapper{
+  display: flex;
+  border: 1px var(--border-color) solid;
+  border-radius: 8px;
+  border: none; 
+  background-color: var(--card-bg);
+}
+
+
+.password-toggle-icon{
+  margin-right: 0.5rem;
+  margin-top: 1rem;
 }
