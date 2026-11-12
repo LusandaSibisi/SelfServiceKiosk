@@ -12,10 +12,10 @@ public interface IProductRepository
     Task AddAsync(Product product, CancellationToken cancellationToken = default);
     Task UpdateAsync(Product product, CancellationToken cancellationToken = default);
 
-    // The new method (only ONE copy)
     Task<(IReadOnlyList<ProductBrowseDto> Items, int TotalCount)> GetCatalogueByCategoryAsync(
         int categoryId, int page, int pageSize, CancellationToken cancellationToken = default);
 
+    // Added 'string? search = null' to match the repository
     Task<(IReadOnlyList<ProductBrowseDto> Items, int TotalCount)> GetAllPublicAsync(
-    int page, int pageSize, CancellationToken cancellationToken = default);
+        int page, int pageSize, string? search = null, CancellationToken cancellationToken = default);
 }

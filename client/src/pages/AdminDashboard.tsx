@@ -6,14 +6,14 @@ import AddProductForm from '../components/AddProductForm';
 import Modal from '../components/Modal'; 
 
 const AdminDashboard = () => {
-  // PRODUCT STATE
+  // --- PRODUCT STATE ---
   const [products, setProducts] = useState<any[]>([]);
   const [editingProduct, setEditingProduct] = useState<any>(null);
   const [isAddingNew, setIsAddingNew] = useState(false); 
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   
-  // USER STATE
+  // --- USER STATE ---
   const [users, setUsers] = useState<any[]>([]);
   const [userPage, setUserPage] = useState(1);
   const [userTotalPages, setUserTotalPages] = useState(1);
@@ -21,12 +21,24 @@ const AdminDashboard = () => {
   const [userError, setUserError] = useState('');
   const [userSuccess, setUserSuccess] = useState('');
 
-  // TAB STATE
+  // --- CATEGORY STATE ---
+  const [categories, setCategories] = useState<any[]>([]);
+  const [categoryPage, setCategoryPage] = useState(1);
+  const [categoryTotalPages, setCategoryTotalPages] = useState(1);
+  const [isAddingCategory, setIsAddingCategory] = useState(false);
+  const [newCategoryName, setNewCategoryName] = useState('');
+  const [categoryError, setCategoryError] = useState('');
+  const [categorySuccess, setCategorySuccess] = useState('');
+
+  // --- TAB STATE ---
   const [activeTab, setActiveTab] = useState<'products' | 'users' | 'categories'>('products');
   
   const navigate = useNavigate();
 
+  // ==========================================
   // API CALLS
+  // ==========================================
+
   const fetchProducts = async (currentPage: number) => {
     try {
       const res = await apiClient.get(`/products?page=${currentPage}&pageSize=9`);
@@ -47,13 +59,21 @@ const AdminDashboard = () => {
     }
   };
 
-  useEffect(() => {
-    if (activeTab === 'products') {
-      fetchProducts(page);
+  const fetchCategories = async (currentPage: number) => {
+    try {
+      // We pass includeInactive=true so the Admin can see deactivated categories too
+      const res = await apiClient.get(`/categories?page=${currentPage}&pageSize=10&includeInactive=true`);
+      setCategories(res.data.items);
+      setCategoryTotalPages(Math.ceil(res.data.totalCount / 10));
+    } catch (error) {
+      console.error("Could not fetch categories", error);
     }
+  };
+
+  useEffect(() => {
+    if (activeTab === 'products') fetchProducts(page);
   }, [page, activeTab]);
 
-  // Debounce for user search
   useEffect(() => {
     if (activeTab === 'users') {
       const delayDebounceFn = setTimeout(() => {
@@ -65,12 +85,17 @@ const AdminDashboard = () => {
   }, [userSearch, activeTab]);
 
   useEffect(() => {
-    if (activeTab === 'users') {
-      fetchUsers(userPage, userSearch);
-    }
+    if (activeTab === 'users') fetchUsers(userPage, userSearch);
   }, [userPage]);
 
+  useEffect(() => {
+    if (activeTab === 'categories') fetchCategories(categoryPage);
+  }, [categoryPage, activeTab]);
+
+  // ==========================================
   // HANDLERS
+  // ==========================================
+
   const handleDeactivate = async (id: number) => {
     if (!window.confirm("Are you sure you want to deactivate this product?")) return;
     try {
@@ -114,6 +139,54 @@ const AdminDashboard = () => {
     } catch (error: any) {
       setUserError(error.response?.data?.title || "Failed to reactivate user.");
       setTimeout(() => setUserError(''), 4000);
+    }
+  };
+
+  const handleCreateCategory = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setCategoryError(''); setCategorySuccess('');
+
+    if (!newCategoryName.trim()) {
+      setCategoryError('Category name is required.');
+      return;
+    }
+
+    try {
+      await apiClient.post('/categories', { name: newCategoryName.trim() });
+      setCategorySuccess('Category created successfully!');
+      setNewCategoryName('');
+      setIsAddingCategory(false);
+      fetchCategories(categoryPage);
+      setTimeout(() => setCategorySuccess(''), 3000);
+    } catch (error: any) {
+      setCategoryError(error.response?.data?.title || "Failed to create category.");
+    }
+  };
+
+  const handleDeactivateCategory = async (id: number) => {
+    if (!window.confirm("Are you sure you want to deactivate this category?")) return;
+    setCategoryError(''); setCategorySuccess('');
+    try {
+      await apiClient.post(`/categories/${id}/deactivate`);
+      setCategorySuccess("Category deactivated.");
+      fetchCategories(categoryPage);
+      setTimeout(() => setCategorySuccess(''), 3000);
+    } catch (error: any) {
+      setCategoryError(error.response?.data?.title || "Failed to deactivate category.");
+      setTimeout(() => setCategoryError(''), 4000);
+    }
+  };
+
+  const handleReactivateCategory = async (id: number) => {
+    setCategoryError(''); setCategorySuccess('');
+    try {
+      await apiClient.post(`/categories/${id}/reactivate`);
+      setCategorySuccess("Category reactivated.");
+      fetchCategories(categoryPage);
+      setTimeout(() => setCategorySuccess(''), 3000);
+    } catch (error: any) {
+      setCategoryError(error.response?.data?.title || "Failed to reactivate category.");
+      setTimeout(() => setCategoryError(''), 4000);
     }
   };
 
@@ -171,6 +244,85 @@ const AdminDashboard = () => {
 
             <ProductList products={products} isAdmin={true} onDeactivate={handleDeactivate} onReactivate={handleReactivate} onEdit={(product) => { setEditingProduct(product); setIsAddingNew(false); }} currentPage={page} totalPages={totalPages} onPageChange={(newPage) => setPage(newPage)} />
           </>
+        )}
+
+        {/* ================= CATEGORIES TAB ================= */}
+        {activeTab === 'categories' && (
+          <div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
+              <div>
+                <h1 style={{ marginBottom: '0.5rem' }}>Categories Management</h1>
+                <p>Add, deactivate, and view current categories.</p>
+              </div>
+              <button onClick={() => setIsAddingCategory(true)} className="btn btn-primary" style={{ width: 'auto' }}>+ Add Category</button>
+            </div>
+
+            {categoryError && <div style={{ color: 'var(--danger)', backgroundColor: '#FEE2E2', padding: '1rem', borderRadius: '8px', marginBottom: '1rem' }}>{categoryError}</div>}
+            {categorySuccess && <div style={{ color: 'var(--success)', backgroundColor: '#D1FAE5', padding: '1rem', borderRadius: '8px', marginBottom: '1rem' }}>{categorySuccess}</div>}
+
+            <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+                <thead style={{ backgroundColor: '#F8FAFC', borderBottom: '1px solid var(--border-color)' }}>
+                  <tr>
+                    <th style={{ padding: '1rem' }}>Category Name</th>
+                    <th style={{ padding: '1rem' }}>Status</th>
+                    <th style={{ padding: '1rem', textAlign: 'right' }}>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {categories.length === 0 ? (
+                    <tr><td colSpan={3} style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)' }}>No categories found.</td></tr>
+                  ) : (
+                    categories.map((c: any) => (
+                      <tr key={c.categoryId} style={{ borderBottom: '1px solid var(--border-color)' }}>
+                        <td style={{ padding: '1rem', fontWeight: '500' }}>{c.name}</td>
+                        <td style={{ padding: '1rem' }}>
+                          <span style={{ color: c.isActive ? 'var(--success)' : 'var(--danger)', fontWeight: 'bold' }}>
+                            {c.isActive ? 'Active' : 'Deactivated'}
+                          </span>
+                        </td>
+                        <td style={{ padding: '1rem', textAlign: 'right' }}>
+                          {c.isActive ? (
+                            <button onClick={() => handleDeactivateCategory(c.categoryId)} className="btn btn-outline" style={{ width: 'auto', color: 'var(--danger)', borderColor: 'var(--danger)', padding: '0.5rem 1rem', fontSize: '0.85rem' }}>Deactivate</button>
+                          ) : (
+                            <button onClick={() => handleReactivateCategory(c.categoryId)} className="btn btn-outline" style={{ width: 'auto', color: 'var(--success)', borderColor: 'var(--success)', padding: '0.5rem 1rem', fontSize: '0.85rem' }}>Reactivate</button>
+                          )}
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '1rem', marginTop: '2rem' }}>
+              <button disabled={categoryPage === 1} onClick={() => setCategoryPage(categoryPage - 1)} className="btn btn-outline" style={{ width: 'auto', opacity: categoryPage === 1 ? 0.5 : 1 }}>Previous</button>
+              <span style={{ fontWeight: '600', color: 'var(--text-muted)' }}>Page {categoryPage} of {categoryTotalPages || 1}</span>
+              <button disabled={categoryPage >= categoryTotalPages} onClick={() => setCategoryPage(categoryPage + 1)} className="btn btn-outline" style={{ width: 'auto', opacity: categoryPage >= categoryTotalPages ? 0.5 : 1 }}>Next</button>
+            </div>
+
+            {/* ADD CATEGORY MODAL */}
+            <Modal isOpen={isAddingCategory} onClose={() => setIsAddingCategory(false)} title="Add New Category">
+              <form onSubmit={handleCreateCategory}>
+                <div className="form-group">
+                  <label>Category Name *</label>
+                  <input 
+                    type="text" 
+                    className="form-control" 
+                    value={newCategoryName} 
+                    onChange={(e) => setNewCategoryName(e.target.value)} 
+                    placeholder="e.g. Electronics"
+                    maxLength={50}
+                    required
+                  />
+                </div>
+                <div style={{ display: 'flex', gap: '1rem', marginTop: '1.5rem' }}>
+                  <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>Create Category</button>
+                  <button type="button" onClick={() => setIsAddingCategory(false)} className="btn btn-outline" style={{ width: '100%' }}>Cancel</button>
+                </div>
+              </form>
+            </Modal>
+          </div>
         )}
 
         {/* ================= USERS TAB ================= */}
@@ -243,17 +395,6 @@ const AdminDashboard = () => {
               <button disabled={userPage === 1} onClick={() => setUserPage(userPage - 1)} className="btn btn-outline" style={{ width: 'auto', opacity: userPage === 1 ? 0.5 : 1 }}>Previous</button>
               <span style={{ fontWeight: '600', color: 'var(--text-muted)' }}>Page {userPage} of {userTotalPages || 1}</span>
               <button disabled={userPage >= userTotalPages} onClick={() => setUserPage(userPage + 1)} className="btn btn-outline" style={{ width: 'auto', opacity: userPage >= userTotalPages ? 0.5 : 1 }}>Next</button>
-            </div>
-          </div>
-        )}
-
-        {/* ================= CATEGORIES TAB ================= */}
-        {activeTab === 'categories' && (
-          <div>
-            <h1 style={{ marginBottom: '0.5rem' }}>Categories Management</h1>
-            <p>Add, deactivate, and view current categories.</p>
-            <div className="card" style={{ marginTop: '2rem', textAlign: 'center', padding: '4rem 2rem' }}>
-              <h2 style={{ color: 'var(--text-muted)' }}>Categories Management Coming Soon</h2>
             </div>
           </div>
         )}
