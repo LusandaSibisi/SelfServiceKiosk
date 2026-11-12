@@ -74,8 +74,7 @@ public class ProductRepository : IProductRepository
             .Select(p => new ProductBrowseDto
             {
                 ProductId = p.ProductId,
-                // Null-safe mappings for the strings:
-                Name = p.Name ?? string.Empty,
+                Name = p.Name,
                 Description = p.Description ?? string.Empty,
                 Price = p.Price,
                 ProductImage = p.ProductImage ?? string.Empty,
@@ -87,12 +86,20 @@ public class ProductRepository : IProductRepository
         return (items, totalCount);
     }
 
+    // THIS IS THE ONLY GetAllPublicAsync THAT SHOULD EXIST IN THIS FILE
     public async Task<(IReadOnlyList<ProductBrowseDto> Items, int TotalCount)> GetAllPublicAsync(
-    int page, int pageSize, CancellationToken cancellationToken = default)
+        int page, int pageSize, string? search = null, CancellationToken cancellationToken = default)
     {
         var query = _context.Products
             .AsNoTracking()
-            .Where(p => p.IsActive); // Only fetch active products (no category filter, no stock filter)
+            .Where(p => p.IsActive);
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim().ToLowerInvariant();
+            // Added null check for Description to prevent crashes
+            query = query.Where(p => p.Name.ToLower().Contains(term) || (p.Description != null && p.Description.ToLower().Contains(term)));
+        }
 
         var totalCount = await query.CountAsync(cancellationToken);
 
@@ -108,7 +115,7 @@ public class ProductRepository : IProductRepository
                 Price = p.Price,
                 ProductImage = p.ProductImage ?? string.Empty,
                 InStock = p.StockQuantity > 0,
-                StockQuantity = p.StockQuantity 
+                StockQuantity = p.StockQuantity
             })
             .ToListAsync(cancellationToken);
 

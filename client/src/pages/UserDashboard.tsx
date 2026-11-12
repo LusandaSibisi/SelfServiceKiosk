@@ -12,6 +12,9 @@ const UserDashboard = () => {
   const [balance, setBalance] = useState(0);
   const [activeTab, setActiveTab] = useState<'catalogue' | 'wallet'>('catalogue');
   
+  // NEW: Search state
+  const [searchTerm, setSearchTerm] = useState('');
+
   const [selectedProduct, setSelectedProduct] = useState<any>(null); 
   
   const [page, setPage] = useState(1);
@@ -19,9 +22,10 @@ const UserDashboard = () => {
   
   const navigate = useNavigate();
 
-  const fetchProducts = async (currentPage: number) => {
+  const fetchProducts = async (currentPage: number, searchQuery: string = '') => {
     try {
-      const res = await apiClient.get(`/products/public?page=${currentPage}&pageSize=9`);
+      // UPDATED: Added search query to the API call
+      const res = await apiClient.get(`/products/public?page=${currentPage}&pageSize=9&search=${searchQuery}`);
       setProducts(res.data.items);
       setTotalPages(Math.ceil(res.data.totalCount / 9));
     } catch (error) {
@@ -44,11 +48,22 @@ const UserDashboard = () => {
     init();
   }, []);
 
+  // NEW: Debounce logic for search
   useEffect(() => {
     if (activeTab === 'catalogue') {
-      fetchProducts(page);
+      const delayDebounceFn = setTimeout(() => {
+        setPage(1); // Reset to page 1 when searching
+        fetchProducts(1, searchTerm);
+      }, 500);
+      return () => clearTimeout(delayDebounceFn);
     }
-  }, [page, activeTab]);
+  }, [searchTerm, activeTab]);
+
+  useEffect(() => {
+    if (activeTab === 'catalogue') {
+      fetchProducts(page, searchTerm);
+    }
+  }, [page]);
 
   const handleLogout = () => {
     localStorage.removeItem('jwtToken');
@@ -86,9 +101,20 @@ const UserDashboard = () => {
 
         {activeTab === 'catalogue' && (
           <>
-            <div style={{ marginBottom: '3rem' }}>
-              <h1>Browse Catalogue</h1>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '3rem', flexWrap: 'wrap', gap: '1rem' }}>
+              <h1 style={{ margin: 0 }}>Browse Catalogue</h1>
+              
+              {/* NEW: Search Bar */}
+              <input 
+                type="text" 
+                placeholder="Search products..." 
+                className="form-control"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                style={{ width: '300px', borderRadius: '50px', padding: '0.75rem 1.5rem' }}
+              />
             </div>
+            
             <ProductList 
               products={products} 
               isAdmin={false} 
@@ -114,37 +140,18 @@ const UserDashboard = () => {
       <Modal 
         isOpen={!!selectedProduct} 
         onClose={() => setSelectedProduct(null)}
-        title="" // Removing the title so the image can shine
-        maxWidth="1100px" // Much wider
+        title=""
+        maxWidth="1100px"
       >
         {selectedProduct && (
           <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '4rem', padding: '1rem' }}>
             
-            {/* LEFT SIDE: Massive Image */}
-            <div style={{ 
-              backgroundColor: '#F8FAFC', 
-              borderRadius: '24px', 
-              display: 'flex', 
-              alignItems: 'center', 
-              justifyContent: 'center',
-              padding: '3rem',
-              minHeight: '500px'
-            }}>
-              <img 
-                src={getImageUrl(selectedProduct.productImage)} 
-                alt={selectedProduct.name} 
-                style={{ width: '100%', maxHeight: '500px', objectFit: 'contain' }} 
-              />
+            <div style={{ backgroundColor: '#F8FAFC', borderRadius: '24px', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '3rem', minHeight: '500px' }}>
+              <img src={getImageUrl(selectedProduct.productImage)} alt={selectedProduct.name} style={{ width: '100%', maxHeight: '500px', objectFit: 'contain' }} />
             </div>
             
-            {/* RIGHT SIDE: Big Typography & Button */}
             <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-              
-              <span style={{ 
-                display: 'inline-block', padding: '0.5rem 1rem', borderRadius: '999px', fontSize: '0.9rem', fontWeight: 'bold', marginBottom: '1.5rem', alignSelf: 'flex-start',
-                backgroundColor: selectedProduct.inStock ? '#D1FAE5' : '#FEE2E2', 
-                color: selectedProduct.inStock ? '#065F46' : '#991B1B'
-              }}>
+              <span style={{ display: 'inline-block', padding: '0.5rem 1rem', borderRadius: '999px', fontSize: '0.9rem', fontWeight: 'bold', marginBottom: '1.5rem', alignSelf: 'flex-start', backgroundColor: selectedProduct.inStock ? '#D1FAE5' : '#FEE2E2', color: selectedProduct.inStock ? '#065F46' : '#991B1B' }}>
                 {selectedProduct.inStock ? 'In Stock' : 'Out of Stock'}
               </span>
 
@@ -160,20 +167,7 @@ const UserDashboard = () => {
                 {selectedProduct.description || "No description available for this product."}
               </p>
               
-              {/* Massive Pill-Shaped Button */}
-              <button 
-                className="btn btn-primary" 
-                style={{ 
-                  width: '100%', 
-                  padding: '1.5rem 2rem', 
-                  fontSize: '1.4rem', 
-                  borderRadius: '50px', // Pill shape like iStore
-                  opacity: 0.5, 
-                  cursor: 'not-allowed',
-                  boxShadow: '0 10px 25px rgba(79, 70, 229, 0.2)'
-                }}
-                disabled
-              >
+              <button className="btn btn-primary" style={{ width: '100%', padding: '1.5rem 2rem', fontSize: '1.4rem', borderRadius: '50px', opacity: 0.5, cursor: 'not-allowed', boxShadow: '0 10px 25px rgba(79, 70, 229, 0.2)' }} disabled>
                 Add to Cart (Coming Soon)
               </button>
             </div>

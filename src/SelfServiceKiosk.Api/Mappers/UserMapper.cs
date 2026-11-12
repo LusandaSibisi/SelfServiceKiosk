@@ -17,7 +17,7 @@ public static class UserMapper
             FirstName = user.FirstName,
             SecondName = user.SecondName,
             Email = user.Email,
-            Role = user.Role,
+            Role = user.Role
         };
     }
 

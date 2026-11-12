@@ -99,17 +99,15 @@ public class ProductsController : ControllerBase
         return Ok(new { page, pageSize, totalCount = total, items });
     }
 
-   
+
     /// <summary>Fetches ALL active products (no category filter) for the public catalogue.</summary>
     [HttpGet("public")]
-    [AllowAnonymous] // <--- Allows normal users to see the catalogue
-    [ProducesResponseType(typeof(IReadOnlyList<ProductBrowseDto>), StatusCodes.Status200OK)]
+    [AllowAnonymous]
     public async Task<IActionResult> GetAllPublic(
-        [FromQuery] int page = 1,
-        [FromQuery] int pageSize = 10,
-        CancellationToken cancellationToken = default)
+    [FromQuery] int page = 1, [FromQuery] int pageSize = 10, [FromQuery] string? search = null,
+    CancellationToken cancellationToken = default)
     {
-        var (items, total) = await _productService.GetAllPublicAsync(page, pageSize, cancellationToken);
+        var (items, total) = await _productService.GetAllPublicAsync(page, pageSize, search, cancellationToken);
         return Ok(new { page, pageSize, totalCount = total, items });
     }
 

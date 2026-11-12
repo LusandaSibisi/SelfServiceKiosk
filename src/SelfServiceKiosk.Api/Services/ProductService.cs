@@ -143,13 +143,14 @@ public class ProductService : IProductService
     // NEW: Fetch ALL Public Products (No Category Filter)
     // ========================================================================
     public async Task<(IReadOnlyList<ProductBrowseDto> Items, int TotalCount)> GetAllPublicAsync(
-        int page, int pageSize, CancellationToken cancellationToken = default)
+    int page, int pageSize, string? search = null, CancellationToken cancellationToken = default)
     {
         if (page < 1) page = 1;
         if (pageSize < 1) pageSize = 10;
         if (pageSize > 50) pageSize = 50;
 
-        return await _repository.GetAllPublicAsync(page, pageSize, cancellationToken);
+        // FIXED: Added 'search' as the third argument
+        return await _repository.GetAllPublicAsync(page, pageSize, search, cancellationToken);
     }
 
     // ========================================================================
@@ -222,3 +223,5 @@ public class ProductService : IProductService
         IsActive = product.IsActive
     };
 }
+
+    
