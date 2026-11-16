@@ -16,7 +16,7 @@ public class ProductRepository : IProductRepository
     }
 
     public async Task<(IReadOnlyList<Product> Items, int TotalCount)> GetPagedAsync(
-        int page, int pageSize, int? categoryId, bool? isActive, CancellationToken cancellationToken = default)
+        int page, int pageSize, int? categoryId, bool? isActive, string? search = null, CancellationToken cancellationToken = default)
     {
         var query = _context.Products
             .AsNoTracking()
@@ -28,6 +28,13 @@ public class ProductRepository : IProductRepository
 
         if (isActive.HasValue)
             query = query.Where(p => p.IsActive == isActive.Value);
+
+        // NEW: Search filter
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim().ToLowerInvariant();
+            query = query.Where(p => p.Name.ToLower().Contains(term));
+        }
 
         var totalCount = await query.CountAsync(cancellationToken);
         var items = await query
@@ -86,7 +93,6 @@ public class ProductRepository : IProductRepository
         return (items, totalCount);
     }
 
-    // THIS IS THE ONLY GetAllPublicAsync THAT SHOULD EXIST IN THIS FILE
     public async Task<(IReadOnlyList<ProductBrowseDto> Items, int TotalCount)> GetAllPublicAsync(
         int page, int pageSize, string? search = null, CancellationToken cancellationToken = default)
     {
@@ -97,7 +103,6 @@ public class ProductRepository : IProductRepository
         if (!string.IsNullOrWhiteSpace(search))
         {
             var term = search.Trim().ToLowerInvariant();
-            // Added null check for Description to prevent crashes
             query = query.Where(p => p.Name.ToLower().Contains(term) || (p.Description != null && p.Description.ToLower().Contains(term)));
         }
 

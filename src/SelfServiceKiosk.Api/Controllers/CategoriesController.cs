@@ -4,7 +4,6 @@ using SelfServiceKiosk.Api.DTOs.Categories;
 using SelfServiceKiosk.Api.Enums;
 using SelfServiceKiosk.Api.Interfaces;
 
-
 namespace SelfServiceKiosk.Api.Controllers;
 
 /// <summary>
@@ -30,9 +29,11 @@ public class CategoriesController : ControllerBase
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 10,
         [FromQuery] bool includeInactive = false,
+        [FromQuery] string? search = null, // <-- FIXED: Added search parameter
         CancellationToken cancellationToken = default)
     {
-        var (items, total) = await _categoryService.GetPagedAsync(page, pageSize, includeInactive, cancellationToken);
+        // <-- FIXED: Passed search down to the service
+        var (items, total) = await _categoryService.GetPagedAsync(page, pageSize, includeInactive, search, cancellationToken);
         return Ok(new { page, pageSize, totalCount = total, items });
     }
 

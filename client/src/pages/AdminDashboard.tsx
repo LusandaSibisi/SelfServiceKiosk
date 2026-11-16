@@ -12,6 +12,7 @@ const AdminDashboard = () => {
   const [isAddingNew, setIsAddingNew] = useState(false); 
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+  const [productSearch, setProductSearch] = useState(''); // NEW
   
   // --- USER STATE ---
   const [users, setUsers] = useState<any[]>([]);
@@ -25,6 +26,7 @@ const AdminDashboard = () => {
   const [categories, setCategories] = useState<any[]>([]);
   const [categoryPage, setCategoryPage] = useState(1);
   const [categoryTotalPages, setCategoryTotalPages] = useState(1);
+  const [categorySearch, setCategorySearch] = useState(''); // NEW
   const [isAddingCategory, setIsAddingCategory] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState('');
   const [categoryError, setCategoryError] = useState('');
@@ -39,9 +41,10 @@ const AdminDashboard = () => {
   // API CALLS
   // ==========================================
 
-  const fetchProducts = async (currentPage: number) => {
+  const fetchProducts = async (currentPage: number, searchQuery: string = '') => {
     try {
-      const res = await apiClient.get(`/products?page=${currentPage}&pageSize=9`);
+      // Added search query
+      const res = await apiClient.get(`/products?page=${currentPage}&pageSize=9&search=${searchQuery}`);
       setProducts(res.data.items);
       setTotalPages(Math.ceil(res.data.totalCount / 9)); 
     } catch (error) {
@@ -59,10 +62,10 @@ const AdminDashboard = () => {
     }
   };
 
-  const fetchCategories = async (currentPage: number) => {
+  const fetchCategories = async (currentPage: number, searchQuery: string = '') => {
     try {
-      // We pass includeInactive=true so the Admin can see deactivated categories too
-      const res = await apiClient.get(`/categories?page=${currentPage}&pageSize=10&includeInactive=true`);
+      // Added search query
+      const res = await apiClient.get(`/categories?page=${currentPage}&pageSize=10&includeInactive=true&search=${searchQuery}`);
       setCategories(res.data.items);
       setCategoryTotalPages(Math.ceil(res.data.totalCount / 10));
     } catch (error) {
@@ -70,9 +73,23 @@ const AdminDashboard = () => {
     }
   };
 
+  // ==========================================
+  // EFFECTS & DEBOUNCE
+  // ==========================================
+
   useEffect(() => {
-    if (activeTab === 'products') fetchProducts(page);
-  }, [page, activeTab]);
+    if (activeTab === 'products') {
+      const delayDebounceFn = setTimeout(() => {
+        setPage(1);
+        fetchProducts(1, productSearch);
+      }, 500);
+      return () => clearTimeout(delayDebounceFn);
+    }
+  }, [productSearch, activeTab]);
+
+  useEffect(() => {
+    if (activeTab === 'products') fetchProducts(page, productSearch);
+  }, [page]);
 
   useEffect(() => {
     if (activeTab === 'users') {
@@ -89,8 +106,18 @@ const AdminDashboard = () => {
   }, [userPage]);
 
   useEffect(() => {
-    if (activeTab === 'categories') fetchCategories(categoryPage);
-  }, [categoryPage, activeTab]);
+    if (activeTab === 'categories') {
+      const delayDebounceFn = setTimeout(() => {
+        setCategoryPage(1);
+        fetchCategories(1, categorySearch);
+      }, 500);
+      return () => clearTimeout(delayDebounceFn);
+    }
+  }, [categorySearch, activeTab]);
+
+  useEffect(() => {
+    if (activeTab === 'categories') fetchCategories(categoryPage, categorySearch);
+  }, [categoryPage]);
 
   // ==========================================
   // HANDLERS
@@ -100,7 +127,7 @@ const AdminDashboard = () => {
     if (!window.confirm("Are you sure you want to deactivate this product?")) return;
     try {
       await apiClient.delete(`/products/${id}`);
-      fetchProducts(page); 
+      fetchProducts(page, productSearch); 
     } catch (error) {
       console.error("Failed to deactivate", error);
     }
@@ -109,7 +136,7 @@ const AdminDashboard = () => {
   const handleReactivate = async (id: number) => {
     try {
       await apiClient.post(`/products/${id}/reactivate`);
-      fetchProducts(page); 
+      fetchProducts(page, productSearch); 
     } catch (error) {
       console.error("Failed to reactivate", error);
     }
@@ -156,7 +183,7 @@ const AdminDashboard = () => {
       setCategorySuccess('Category created successfully!');
       setNewCategoryName('');
       setIsAddingCategory(false);
-      fetchCategories(categoryPage);
+      fetchCategories(categoryPage, categorySearch);
       setTimeout(() => setCategorySuccess(''), 3000);
     } catch (error: any) {
       setCategoryError(error.response?.data?.title || "Failed to create category.");
@@ -169,7 +196,7 @@ const AdminDashboard = () => {
     try {
       await apiClient.post(`/categories/${id}/deactivate`);
       setCategorySuccess("Category deactivated.");
-      fetchCategories(categoryPage);
+      fetchCategories(categoryPage, categorySearch);
       setTimeout(() => setCategorySuccess(''), 3000);
     } catch (error: any) {
       setCategoryError(error.response?.data?.title || "Failed to deactivate category.");
@@ -182,7 +209,7 @@ const AdminDashboard = () => {
     try {
       await apiClient.post(`/categories/${id}/reactivate`);
       setCategorySuccess("Category reactivated.");
-      fetchCategories(categoryPage);
+      fetchCategories(categoryPage, categorySearch);
       setTimeout(() => setCategorySuccess(''), 3000);
     } catch (error: any) {
       setCategoryError(error.response?.data?.title || "Failed to reactivate category.");
@@ -198,7 +225,7 @@ const AdminDashboard = () => {
   const handleSaveSuccess = () => {
     setIsAddingNew(false);
     setEditingProduct(null);
-    fetchProducts(page);
+    fetchProducts(page, productSearch);
   };
 
   return (
@@ -225,17 +252,29 @@ const AdminDashboard = () => {
         {/* ================= PRODUCTS TAB ================= */}
         {activeTab === 'products' && (
           <>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '3rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '3rem', flexWrap: 'wrap', gap: '1rem' }}>
               <div>
                 <h1 style={{ marginBottom: '0.5rem' }}>Product Management</h1>
                 <p>Manage inventory and product details.</p>
               </div>
               
-              {!isAddingNew && !editingProduct && (
-                <button onClick={() => setIsAddingNew(true)} className="btn btn-primary" style={{ width: 'auto' }}>
-                  + Add New Product
-                </button>
-              )}
+              <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+                {/* SEARCH BAR FOR PRODUCTS */}
+                <input 
+                  type="text" 
+                  placeholder="Search products..." 
+                  className="form-control" 
+                  value={productSearch} 
+                  onChange={(e) => setProductSearch(e.target.value)}
+                  style={{ width: '300px', borderRadius: '50px', padding: '0.75rem 1.5rem' }}
+                />
+
+                {!isAddingNew && !editingProduct && (
+                  <button onClick={() => setIsAddingNew(true)} className="btn btn-primary" style={{ width: 'auto' }}>
+                    + Add New Product
+                  </button>
+                )}
+              </div>
             </div>
             
             <Modal isOpen={isAddingNew || !!editingProduct} onClose={() => { setIsAddingNew(false); setEditingProduct(null); }} title={editingProduct ? 'Edit Product' : 'Add New Product'} maxWidth="800px">
@@ -249,12 +288,25 @@ const AdminDashboard = () => {
         {/* ================= CATEGORIES TAB ================= */}
         {activeTab === 'categories' && (
           <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem', flexWrap: 'wrap', gap: '1rem' }}>
               <div>
                 <h1 style={{ marginBottom: '0.5rem' }}>Categories Management</h1>
                 <p>Add, deactivate, and view current categories.</p>
               </div>
-              <button onClick={() => setIsAddingCategory(true)} className="btn btn-primary" style={{ width: 'auto' }}>+ Add Category</button>
+              
+              <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+                {/* SEARCH BAR FOR CATEGORIES */}
+                <input 
+                  type="text" 
+                  placeholder="Search categories..." 
+                  className="form-control" 
+                  value={categorySearch} 
+                  onChange={(e) => setCategorySearch(e.target.value)}
+                  style={{ width: '300px', borderRadius: '50px', padding: '0.75rem 1.5rem' }}
+                />
+
+                <button onClick={() => setIsAddingCategory(true)} className="btn btn-primary" style={{ width: 'auto' }}>+ Add Category</button>
+              </div>
             </div>
 
             {categoryError && <div style={{ color: 'var(--danger)', backgroundColor: '#FEE2E2', padding: '1rem', borderRadius: '8px', marginBottom: '1rem' }}>{categoryError}</div>}
@@ -328,25 +380,27 @@ const AdminDashboard = () => {
         {/* ================= USERS TAB ================= */}
         {activeTab === 'users' && (
           <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem', flexWrap: 'wrap', gap: '1rem' }}>
               <div>
                 <h1 style={{ marginBottom: '0.5rem' }}>User Management</h1>
                 <p>View, deactivate, and manage user accounts.</p>
               </div>
-              <button className="btn btn-primary" style={{ width: 'auto' }}>+ Create Admin</button>
+              
+              <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+                <input 
+                  type="text" 
+                  placeholder="Search users by name or email..." 
+                  className="form-control" 
+                  value={userSearch} 
+                  onChange={(e) => setUserSearch(e.target.value)}
+                  style={{ width: '300px', borderRadius: '50px', padding: '0.75rem 1.5rem' }}
+                />
+                <button className="btn btn-primary" style={{ width: 'auto' }}>+ Create Admin</button>
+              </div>
             </div>
 
             {userError && <div style={{ color: 'var(--danger)', backgroundColor: '#FEE2E2', padding: '1rem', borderRadius: '8px', marginBottom: '1rem' }}>{userError}</div>}
             {userSuccess && <div style={{ color: 'var(--success)', backgroundColor: '#D1FAE5', padding: '1rem', borderRadius: '8px', marginBottom: '1rem' }}>{userSuccess}</div>}
-
-            <input 
-              type="text" 
-              placeholder="Search users by name or email..." 
-              className="form-control" 
-              value={userSearch} 
-              onChange={(e) => setUserSearch(e.target.value)}
-              style={{ marginBottom: '1.5rem', maxWidth: '400px', borderRadius: '50px' }}
-            />
 
             <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>

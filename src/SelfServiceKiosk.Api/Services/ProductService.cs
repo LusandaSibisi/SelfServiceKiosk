@@ -27,14 +27,16 @@ public class ProductService : IProductService
         _logger = logger;
     }
 
+    // FIXED: Added 'string? search = null' here
     public async Task<(IReadOnlyList<ProductResponseDto> Items, int TotalCount)> GetPagedAsync(
-        int page, int pageSize, int? categoryId, bool? isActive, CancellationToken cancellationToken = default)
+        int page, int pageSize, int? categoryId, bool? isActive, string? search = null, CancellationToken cancellationToken = default)
     {
         if (page < 1) page = 1;
         if (pageSize < 1) pageSize = 10;
         if (pageSize > 100) pageSize = 100;
 
-        var (items, total) = await _repository.GetPagedAsync(page, pageSize, categoryId, isActive, cancellationToken);
+        // FIXED: Passed 'search' down to the repository
+        var (items, total) = await _repository.GetPagedAsync(page, pageSize, categoryId, isActive, search, cancellationToken);
         return (items.Select(Map).ToList(), total);
     }
 
@@ -63,7 +65,6 @@ public class ProductService : IProductService
 
         await _repository.AddAsync(product, cancellationToken);
 
-        // Re-fetch with Category included so we can return the category name
         var saved = await _repository.GetByIdAsync(product.ProductId, cancellationToken);
         _logger.LogInformation("Created product {ProductId}.", product.ProductId);
 
@@ -99,7 +100,7 @@ public class ProductService : IProductService
 
         if (!product.IsActive)
         {
-            return Map(product); // idempotent
+            return Map(product);
         }
 
         product.IsActive = false;
@@ -116,7 +117,7 @@ public class ProductService : IProductService
 
         if (product.IsActive)
         {
-            return Map(product); // idempotent
+            return Map(product);
         }
 
         product.IsActive = true;
@@ -126,9 +127,6 @@ public class ProductService : IProductService
         return Map(product);
     }
 
-    // ========================================================================
-    // Browse Catalogue by Category (The Customer-Facing Method)
-    // ========================================================================
     public async Task<(IReadOnlyList<ProductBrowseDto> Items, int TotalCount)> BrowseCategoryAsync(
         int categoryId, int page, int pageSize, CancellationToken cancellationToken = default)
     {
@@ -139,23 +137,16 @@ public class ProductService : IProductService
         return await _repository.GetCatalogueByCategoryAsync(categoryId, page, pageSize, cancellationToken);
     }
 
-    // ========================================================================
-    // NEW: Fetch ALL Public Products (No Category Filter)
-    // ========================================================================
     public async Task<(IReadOnlyList<ProductBrowseDto> Items, int TotalCount)> GetAllPublicAsync(
-    int page, int pageSize, string? search = null, CancellationToken cancellationToken = default)
+        int page, int pageSize, string? search = null, CancellationToken cancellationToken = default)
     {
         if (page < 1) page = 1;
         if (pageSize < 1) pageSize = 10;
         if (pageSize > 50) pageSize = 50;
 
-        // FIXED: Added 'search' as the third argument
         return await _repository.GetAllPublicAsync(page, pageSize, search, cancellationToken);
     }
 
-    // ========================================================================
-    // Upload Image Method
-    // ========================================================================
     public async Task<string> UploadImageAsync(int productId, IFormFile file, CancellationToken cancellationToken = default)
     {
         var allowedExtensions = new[] { ".jpg", ".jpeg", ".png" };
@@ -166,7 +157,7 @@ public class ProductService : IProductService
             throw new InvalidFileException("Invalid file type. Only JPG and PNG are allowed.");
         }
 
-        if (file.Length > 5 * 1024 * 1024) // 5MB in bytes
+        if (file.Length > 5 * 1024 * 1024)
         {
             throw new InvalidFileException("File size exceeds the 5MB limit.");
         }
@@ -197,10 +188,6 @@ public class ProductService : IProductService
         return product.ProductImage;
     }
 
-    // ========================================================================
-    // PRIVATE HELPERS
-    // ========================================================================
-
     private async Task EnsureCategoryExistsAsync(int categoryId, CancellationToken cancellationToken)
     {
         var category = await _categoryRepository.GetByIdAsync(categoryId, cancellationToken);
@@ -223,5 +210,3 @@ public class ProductService : IProductService
         IsActive = product.IsActive
     };
 }
-
-    
