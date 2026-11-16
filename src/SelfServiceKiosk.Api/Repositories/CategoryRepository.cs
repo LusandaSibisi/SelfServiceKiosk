@@ -14,14 +14,22 @@ public class CategoryRepository : ICategoryRepository
         _context = context;
     }
 
+    // FIXED: Added 'string? search = null'
     public async Task<(IReadOnlyList<Category> Items, int TotalCount)> GetPagedAsync(
-        int page, int pageSize, bool includeInactive, CancellationToken cancellationToken = default)
+        int page, int pageSize, bool includeInactive, string? search = null, CancellationToken cancellationToken = default)
     {
         var query = _context.Category.AsNoTracking().AsQueryable();
 
         if (!includeInactive)
         {
             query = query.Where(c => c.IsActive);
+        }
+
+        // NEW: Search filter
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim().ToLowerInvariant();
+            query = query.Where(c => c.Name.ToLower().Contains(term));
         }
 
         var totalCount = await query.CountAsync(cancellationToken);

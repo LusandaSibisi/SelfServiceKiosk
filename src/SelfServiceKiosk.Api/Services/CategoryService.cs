@@ -3,7 +3,6 @@ using SelfServiceKiosk.Api.Exceptions;
 using SelfServiceKiosk.Api.Interfaces;
 using SelfServiceKiosk.Api.Models;
 
-
 namespace SelfServiceKiosk.Api.Services;
 
 public class CategoryService : ICategoryService
@@ -17,14 +16,16 @@ public class CategoryService : ICategoryService
         _logger = logger;
     }
 
+    // FIXED: Added 'string? search = null'
     public async Task<(IReadOnlyList<CategoryResponseDto> Items, int TotalCount)> GetPagedAsync(
-        int page, int pageSize, bool includeInactive, CancellationToken cancellationToken = default)
+        int page, int pageSize, bool includeInactive, string? search = null, CancellationToken cancellationToken = default)
     {
         if (page < 1) page = 1;
         if (pageSize < 1) pageSize = 10;
         if (pageSize > 100) pageSize = 100;
 
-        var (items, total) = await _repository.GetPagedAsync(page, pageSize, includeInactive, cancellationToken);
+        // FIXED: Passed 'search' to the repository
+        var (items, total) = await _repository.GetPagedAsync(page, pageSize, includeInactive, search, cancellationToken);
         var mapped = items.Select(Map).ToList();
         return (mapped, total);
     }
