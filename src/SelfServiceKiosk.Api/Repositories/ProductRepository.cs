@@ -16,7 +16,7 @@ public class ProductRepository : IProductRepository
     }
 
     public async Task<(IReadOnlyList<Product> Items, int TotalCount)> GetPagedAsync(
-        int page, int pageSize, int? categoryId, bool? isActive, string? search = null, CancellationToken cancellationToken = default)
+        int page, int pageSize, int? categoryId, bool? isActive, string? search = null, int? maxStock = null, CancellationToken cancellationToken = default)
     {
         var query = _context.Products
             .AsNoTracking()
@@ -29,11 +29,17 @@ public class ProductRepository : IProductRepository
         if (isActive.HasValue)
             query = query.Where(p => p.IsActive == isActive.Value);
 
-        // NEW: Search filter
         if (!string.IsNullOrWhiteSpace(search))
         {
             var term = search.Trim().ToLowerInvariant();
-            query = query.Where(p => p.Name.ToLower().Contains(term));
+            query = query.Where(p => p.Name.ToLower().Contains(term) ||
+                (p.Category != null && p.Category.Name.ToLower().Contains(term)));
+        }
+
+        // NEW: Filter by max stock
+        if (maxStock.HasValue)
+        {
+            query = query.Where(p => p.StockQuantity <= maxStock.Value);
         }
 
         var totalCount = await query.CountAsync(cancellationToken);

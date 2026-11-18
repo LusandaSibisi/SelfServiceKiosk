@@ -27,16 +27,14 @@ public class ProductService : IProductService
         _logger = logger;
     }
 
-    // FIXED: Added 'string? search = null' here
     public async Task<(IReadOnlyList<ProductResponseDto> Items, int TotalCount)> GetPagedAsync(
-        int page, int pageSize, int? categoryId, bool? isActive, string? search = null, CancellationToken cancellationToken = default)
+        int page, int pageSize, int? categoryId, bool? isActive, string? search = null, int? maxStock = null, CancellationToken cancellationToken = default)
     {
         if (page < 1) page = 1;
         if (pageSize < 1) pageSize = 10;
         if (pageSize > 100) pageSize = 100;
 
-        // FIXED: Passed 'search' down to the repository
-        var (items, total) = await _repository.GetPagedAsync(page, pageSize, categoryId, isActive, search, cancellationToken);
+        var (items, total) = await _repository.GetPagedAsync(page, pageSize, categoryId, isActive, search, maxStock, cancellationToken);
         return (items.Select(Map).ToList(), total);
     }
 
@@ -64,10 +62,9 @@ public class ProductService : IProductService
         };
 
         await _repository.AddAsync(product, cancellationToken);
-
         var saved = await _repository.GetByIdAsync(product.ProductId, cancellationToken);
-        _logger.LogInformation("Created product {ProductId}.", product.ProductId);
 
+        _logger.LogInformation("Created product {ProductId}.", product.ProductId);
         return Map(saved!);
     }
 
@@ -86,10 +83,9 @@ public class ProductService : IProductService
         product.CategoryId = request.CategoryId;
 
         await _repository.UpdateAsync(product, cancellationToken);
-
         var updated = await _repository.GetByIdAsync(product.ProductId, cancellationToken);
-        _logger.LogInformation("Updated product {ProductId}.", product.ProductId);
 
+        _logger.LogInformation("Updated product {ProductId}.", product.ProductId);
         return Map(updated!);
     }
 
@@ -98,10 +94,7 @@ public class ProductService : IProductService
         var product = await _repository.GetByIdAsync(id, cancellationToken)
             ?? throw new ProductNotFoundException();
 
-        if (!product.IsActive)
-        {
-            return Map(product);
-        }
+        if (!product.IsActive) return Map(product);
 
         product.IsActive = false;
         await _repository.UpdateAsync(product, cancellationToken);
@@ -115,10 +108,7 @@ public class ProductService : IProductService
         var product = await _repository.GetByIdAsync(id, cancellationToken)
             ?? throw new ProductNotFoundException();
 
-        if (product.IsActive)
-        {
-            return Map(product);
-        }
+        if (product.IsActive) return Map(product);
 
         product.IsActive = true;
         await _repository.UpdateAsync(product, cancellationToken);
@@ -133,7 +123,6 @@ public class ProductService : IProductService
         if (page < 1) page = 1;
         if (pageSize < 1) pageSize = 10;
         if (pageSize > 50) pageSize = 50;
-
         return await _repository.GetCatalogueByCategoryAsync(categoryId, page, pageSize, cancellationToken);
     }
 
@@ -143,7 +132,6 @@ public class ProductService : IProductService
         if (page < 1) page = 1;
         if (pageSize < 1) pageSize = 10;
         if (pageSize > 50) pageSize = 50;
-
         return await _repository.GetAllPublicAsync(page, pageSize, search, cancellationToken);
     }
 
@@ -153,14 +141,10 @@ public class ProductService : IProductService
         var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
 
         if (string.IsNullOrEmpty(extension) || !allowedExtensions.Contains(extension))
-        {
             throw new InvalidFileException("Invalid file type. Only JPG and PNG are allowed.");
-        }
 
         if (file.Length > 5 * 1024 * 1024)
-        {
             throw new InvalidFileException("File size exceeds the 5MB limit.");
-        }
 
         var product = await _repository.GetByIdAsync(productId, cancellationToken)
             ?? throw new ProductNotFoundException();
@@ -169,9 +153,7 @@ public class ProductService : IProductService
         var uploadsFolder = Path.Combine(_environment.WebRootPath, "images");
 
         if (!Directory.Exists(uploadsFolder))
-        {
             Directory.CreateDirectory(uploadsFolder);
-        }
 
         var filePath = Path.Combine(uploadsFolder, safeFileName);
 
@@ -184,17 +166,13 @@ public class ProductService : IProductService
         await _repository.UpdateAsync(product, cancellationToken);
 
         _logger.LogInformation("Uploaded image for product {ProductId} as {FileName}.", productId, safeFileName);
-
         return product.ProductImage;
     }
 
     private async Task EnsureCategoryExistsAsync(int categoryId, CancellationToken cancellationToken)
     {
         var category = await _categoryRepository.GetByIdAsync(categoryId, cancellationToken);
-        if (category is null)
-        {
-            throw new CategoryNotFoundException();
-        }
+        if (category is null) throw new CategoryNotFoundException();
     }
 
     private static ProductResponseDto Map(Product product) => new()
