@@ -21,9 +21,10 @@ public class ProductsController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetAll(
         [FromQuery] int page = 1, [FromQuery] int pageSize = 10, [FromQuery] int? categoryId = null,
-        [FromQuery] bool? isActive = null, [FromQuery] string? search = null, CancellationToken cancellationToken = default)
+        [FromQuery] bool? isActive = null, [FromQuery] string? search = null, [FromQuery] int? maxStock = null,
+        CancellationToken cancellationToken = default)
     {
-        var (items, total) = await _productService.GetPagedAsync(page, pageSize, categoryId, isActive, search, cancellationToken);
+        var (items, total) = await _productService.GetPagedAsync(page, pageSize, categoryId, isActive, search, maxStock, cancellationToken);
         return Ok(new { page, pageSize, totalCount = total, items });
     }
 

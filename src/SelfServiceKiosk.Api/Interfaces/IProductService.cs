@@ -6,7 +6,7 @@ namespace SelfServiceKiosk.Api.Interfaces;
 public interface IProductService
 {
     Task<(IReadOnlyList<ProductResponseDto> Items, int TotalCount)> GetPagedAsync(
-        int page, int pageSize, int? categoryId, bool? isActive, string? search = null, CancellationToken cancellationToken = default);
+        int page, int pageSize, int? categoryId, bool? isActive, string? search = null, int? maxStock = null, CancellationToken cancellationToken = default);
 
     Task<ProductResponseDto> GetByIdAsync(int id, CancellationToken cancellationToken = default);
     Task<ProductResponseDto> CreateAsync(CreateProductRequestDto request, CancellationToken cancellationToken = default);
