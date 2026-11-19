@@ -8,6 +8,7 @@ import StockPurchases from './pages/StockPurchases'; // <-- NEW
 import Unauthorized from './pages/Unauthorized';
 import Profile from './pages/Profile';
 import ProtectedRoute from './routes/ProtectedRoute';
+import Basket from './pages/Basket';
 
 function App() {
   return (
@@ -20,6 +21,7 @@ function App() {
         <Route element={<ProtectedRoute />}>
           <Route path="/user" element={<UserDashboard />} />
           <Route path="/profile" element={<Profile />} />
+          <Route path="/basket" element={<Basket />} />
         </Route>
 
         <Route element={<ProtectedRoute requiredRole="SuperUser" />}>
