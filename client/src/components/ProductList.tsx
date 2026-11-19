@@ -1,4 +1,5 @@
 import React from 'react';
+import { FiShoppingCart } from 'react-icons/fi';
 
 export const getImageUrl = (path: string) => {
   if (!path) return 'https://placehold.co/150x150/F1F5F9/64748B?text=No+Image';
@@ -13,7 +14,7 @@ interface Product {
   price: number;
   productImage: string;
   categoryId: number;
-  categoryName?: string; // This comes from the backend for Admins
+  categoryName?: string; 
   inStock?: boolean;      
   stockQuantity?: number; 
   isActive: boolean;
@@ -26,13 +27,14 @@ interface ProductListProps {
   onReactivate?: (id: number) => void;
   onEdit?: (product: Product) => void;
   onProductClick?: (product: Product) => void; 
+  onAddToCart?: (productId: number) => void; // NEW
   currentPage: number;
   totalPages: number;
   onPageChange: (newPage: number) => void;
 }
 
 const ProductList: React.FC<ProductListProps> = ({ 
-  products, isAdmin, onDeactivate, onReactivate, onEdit, onProductClick, currentPage, totalPages, onPageChange
+  products, isAdmin, onDeactivate, onReactivate, onEdit, onProductClick, onAddToCart, currentPage, totalPages, onPageChange
 }) => {
   
   // ==========================================
@@ -122,7 +124,7 @@ const ProductList: React.FC<ProductListProps> = ({
   }
 
   // ==========================================
-  // USER VIEW: CARD LAYOUT (Original)
+  // USER VIEW: CARD LAYOUT
   // ==========================================
   return (
     <div>
@@ -161,7 +163,7 @@ const ProductList: React.FC<ProductListProps> = ({
                     backgroundColor: isInStock ? '#D1FAE5' : '#FEE2E2', 
                     color: isInStock ? '#065F46' : '#991B1B'
                   }}>
-                    {isInStock ? `In Stock: ${quantity}` : 'Out of Stock'}
+                    {isInStock ? `Available: ${quantity}` : 'Out of Stock'}
                   </span>
 
                   <h3 style={{ fontSize: '1.1rem', fontWeight: '600', marginBottom: '0.5rem', lineHeight: '1.3' }}>{product.name}</h3>
@@ -172,6 +174,26 @@ const ProductList: React.FC<ProductListProps> = ({
                     R {product.price.toFixed(2)}
                   </p>
                 </div>
+
+                {/* ADD TO CART BUTTON */}
+                <button 
+                  onClick={(e) => {
+                    e.stopPropagation(); // Prevents the card's onClick (modal) from firing!
+                    if (onAddToCart) onAddToCart(product.productId);
+                  }}
+                  disabled={!isInStock}
+                  className="btn btn-primary" 
+                  style={{ 
+                    width: '100%', 
+                    display: 'flex', 
+                    justifyContent: 'center', 
+                    gap: '0.5rem', 
+                    opacity: isInStock ? 1 : 0.5,
+                    cursor: isInStock ? 'pointer' : 'not-allowed'
+                  }}
+                >
+                  <FiShoppingCart /> Add to Cart
+                </button>
               </div>
             );
           })

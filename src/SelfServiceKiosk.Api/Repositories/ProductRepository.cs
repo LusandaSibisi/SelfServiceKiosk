@@ -100,11 +100,12 @@ public class ProductRepository : IProductRepository
     }
 
     public async Task<(IReadOnlyList<ProductBrowseDto> Items, int TotalCount)> GetAllPublicAsync(
-        int page, int pageSize, string? search = null, CancellationToken cancellationToken = default)
+    int page, int pageSize, string? search = null, CancellationToken cancellationToken = default)
     {
+        // FIXED: Added '&& p.StockQuantity > 0' to hide out-of-stock items
         var query = _context.Products
             .AsNoTracking()
-            .Where(p => p.IsActive);
+            .Where(p => p.IsActive && p.StockQuantity > 0);
 
         if (!string.IsNullOrWhiteSpace(search))
         {
