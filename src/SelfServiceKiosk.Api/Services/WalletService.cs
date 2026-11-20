@@ -30,14 +30,15 @@ public class WalletService : IWalletService
         var newBalance = currentBalance + request.Amount;
 
         // 3. Create the transaction and attach the new balance
+        // Inside TopUpAsync:
         var transaction = new Transaction
         {
-            UserId = userId,
+            UserId = userId, // FIXED: Just use the int directly
             TransactionAmount = request.Amount,
             TransactionType = "Credit",
             Reference = "Wallet Top-up",
             Timestamp = DateTime.UtcNow,
-            BalanceAfterTransaction = newBalance 
+            BalanceAfterTransaction = newBalance
         };
 
         await _repository.AddTransactionAsync(transaction, cancellationToken);

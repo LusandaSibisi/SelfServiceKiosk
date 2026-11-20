@@ -22,6 +22,7 @@ public class WalletRepository : IWalletRepository
 
     public async Task<decimal> GetBalanceAsync(int userId, CancellationToken cancellationToken = default)
     {
+        // FIXED: Removed userIdString conversion
         var credits = await _context.Transaction
             .Where(t => t.UserId == userId && t.TransactionType == "Credit")
             .SumAsync(t => t.TransactionAmount, cancellationToken);
@@ -36,6 +37,7 @@ public class WalletRepository : IWalletRepository
     public async Task<(IReadOnlyList<Transaction> Items, int TotalCount)> GetTransactionsAsync(
         int userId, int page, int pageSize, CancellationToken cancellationToken = default)
     {
+        // FIXED: Removed userIdString conversion
         var query = _context.Transaction
             .AsNoTracking()
             .Where(t => t.UserId == userId)

@@ -2,12 +2,12 @@ using System.ComponentModel.DataAnnotations;
 
 namespace SelfServiceKiosk.Api.Models;
 
-/// <summary>
-/// Database entity for payment records. Can be linked to an order, or standalone (e.g., top-ups).
-/// </summary>
 public class Transaction
 {
     public int TransactionId { get; set; } // PK
+
+    // FIX: Changed from string to int
+    public int UserId { get; set; }
 
     public decimal TransactionAmount { get; set; }
 
@@ -16,8 +16,6 @@ public class Transaction
 
     [MaxLength(20)]
     public string TransactionType { get; set; } = string.Empty; // Credit or Debit
-
-    public int UserId { get; set; } // FK
 
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
 

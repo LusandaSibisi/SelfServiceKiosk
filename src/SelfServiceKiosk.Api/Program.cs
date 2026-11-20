@@ -2,6 +2,10 @@ using System.Text.Json.Serialization;
 using SelfServiceKiosk.Api.Data;
 using SelfServiceKiosk.Api.Extensions;
 using SelfServiceKiosk.Api.Middleware;
+// Add these using statements for the Checkout services
+using SelfServiceKiosk.Api.Interfaces;
+using SelfServiceKiosk.Api.Repositories;
+using SelfServiceKiosk.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,6 +18,11 @@ builder.Services
     .AddKioskServices(builder.Configuration)
     .AddKioskCors(builder.Configuration)
     .AddKioskSwagger();
+
+// --- ADDED: Register Checkout Services ---
+builder.Services.AddScoped<ICheckoutRepository, CheckoutRepository>();
+builder.Services.AddScoped<ICheckoutService, CheckoutService>();
+// -----------------------------------------
 
 builder.Services
     .AddControllers()
@@ -41,8 +50,6 @@ var app = builder.Build();
 // ---------------------------------------------------------------------------
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 
-
-
 // We need to explicitly allow the browser to fetch images without needing a JWT token.
 app.UseStaticFiles(new StaticFileOptions
 {
@@ -51,7 +58,6 @@ app.UseStaticFiles(new StaticFileOptions
         ctx.Context.SetEndpoint(null);
     }
 });
-
 
 app.UseHsts();
 app.UseHttpsRedirection();

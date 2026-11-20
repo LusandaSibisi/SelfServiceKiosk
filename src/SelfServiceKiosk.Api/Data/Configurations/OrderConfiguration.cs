@@ -1,3 +1,4 @@
+
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using SelfServiceKiosk.Api.Models;
@@ -12,11 +13,23 @@ public class OrderConfiguration : IEntityTypeConfiguration<Order>
         builder.ToTable("Orders");
         builder.HasKey(o => o.OrderId);
 
-        // String length from ERD
-        builder.Property(o => o.Status).HasMaxLength(20);
+        // Existing order properties
+        builder.Property(o => o.Status)
+               .HasMaxLength(20)
+               .IsRequired();
 
-        // Money field
-        builder.Property(o => o.TotalAmount).HasColumnType("decimal(18,2)");
+        builder.Property(o => o.TotalAmount)
+               .HasColumnType("decimal(18,2)");
+
+        // Collection or Delivery
+        builder.Property(o => o.FulfilmentType)
+               .HasMaxLength(20)
+               .IsRequired();
+
+        // Only required when the customer chooses delivery
+        builder.Property(o => o.DeliveryAddress)
+               .HasMaxLength(500)
+               .IsRequired(false);
 
         // Relationship: One User has many Orders
         builder.HasOne(o => o.User)
