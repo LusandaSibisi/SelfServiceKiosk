@@ -13,6 +13,8 @@ public class OrderItem
     /// <summary>Price at the time of purchase (historical record).</summary>
     public decimal UnitPrice { get; set; }
 
+    public decimal LineTotal { get; set; }
+
     // Navigation Properties
     public Order Order { get; set; } = null!;
     public Product Product { get; set; } = null!;

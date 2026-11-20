@@ -1,3 +1,4 @@
+
 using System.ComponentModel.DataAnnotations;
 
 namespace SelfServiceKiosk.Api.Models;
@@ -16,6 +17,14 @@ public class Order
 
     [MaxLength(20)]
     public string Status { get; set; } = string.Empty;
+
+    // Collection or Delivery
+    [MaxLength(20)]
+    public string FulfilmentType { get; set; } = string.Empty;
+
+    // Only required when FulfilmentType is Delivery
+    [MaxLength(500)]
+    public string? DeliveryAddress { get; set; }
 
     public bool IsActive { get; set; } = true;
 
