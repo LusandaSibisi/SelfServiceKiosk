@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using SelfServiceKiosk.Api.DTOs;
 using SelfServiceKiosk.Api.Interfaces;
 using SelfServiceKiosk.Api.Models;
@@ -7,11 +8,14 @@ namespace SelfServiceKiosk.Api.Services;
 public class CheckoutService : ICheckoutService
 {
     private readonly ICheckoutRepository _repository;
+    private readonly ILogger<CheckoutService> _logger;
     private const decimal DeliveryFeeAmount = 30.00m;
 
-    public CheckoutService(ICheckoutRepository repository)
+    // Inject ILogger
+    public CheckoutService(ICheckoutRepository repository, ILogger<CheckoutService> logger)
     {
         _repository = repository;
+        _logger = logger;
     }
 
     public async Task<CheckoutResponseDto> PreviewCheckoutAsync(int userId, CheckoutRequestDto request, CancellationToken cancellationToken = default)
@@ -37,37 +41,38 @@ public class CheckoutService : ICheckoutService
     {
         ValidateRequest(request);
 
+        // 1. Begin Transaction
         using var transaction = await _repository.BeginTransactionAsync(cancellationToken);
 
         try
         {
             var user = await _repository.GetUserByIdAsync(userId, cancellationToken);
-
-            // GET DYNAMIC BALANCE
             var currentBalance = await _repository.GetWalletBalanceAsync(userId, cancellationToken);
-
             var cartItems = await _repository.GetCartItemsForCheckoutAsync(userId, cancellationToken);
 
             if (user == null) throw new ArgumentException("User not found.");
             if (!cartItems.Any()) throw new ArgumentException("Cart is empty.");
 
-            // 1. Validate Stock
+            // 2. Validate Stock & Active Status
             foreach (var item in cartItems)
             {
+                if (!item.Product.IsActive)
+                    throw new ArgumentException($"Product '{item.Product.Name}' is no longer available.");
+
                 if (item.Product.StockQuantity < item.Quantity)
                     throw new ArgumentException($"Insufficient stock for {item.Product.Name}. Requested {item.Quantity}, available {item.Product.StockQuantity}.");
             }
 
-            // 2. Calculate Totals
+            // 3. Calculate Totals (using CURRENT prices, not cart prices)
             decimal subtotal = cartItems.Sum(item => item.Product.Price * item.Quantity);
             decimal deliveryFee = request.FulfilmentType.Equals("Delivery", StringComparison.OrdinalIgnoreCase) ? DeliveryFeeAmount : 0m;
             decimal total = subtotal + deliveryFee;
 
-            // 3. Validate Wallet Balance
+            // 4. Validate Wallet Balance
             if (currentBalance < total)
                 throw new ArgumentException($"Insufficient wallet balance. Required R{total:F2}, available R{currentBalance:F2}.");
 
-            // 4. Create Order
+            // 5. Create Order
             var order = new Order
             {
                 UserId = userId,
@@ -81,14 +86,14 @@ public class CheckoutService : ICheckoutService
                 DeliveryTime = DateTime.UtcNow.AddHours(1)
             };
 
-            // 5. Create Order Items & Decrement Stock
+            // 6. Create Order Items & Decrement Stock
             foreach (var item in cartItems)
             {
                 order.OrderItems.Add(new OrderItem
                 {
                     ProductId = item.ProductId,
                     Quantity = item.Quantity,
-                    UnitPrice = item.Product.Price,
+                    UnitPrice = item.Product.Price, // Snapshot current price
                     LineTotal = item.Product.Price * item.Quantity
                 });
 
@@ -97,13 +102,11 @@ public class CheckoutService : ICheckoutService
 
             _repository.AddOrder(order);
 
-            // 6. Record Debit Transaction
-            // 6. Record Debit Transaction
+            // 7. Record Debit Transaction
             var newBalance = currentBalance - total;
-
             _repository.AddTransaction(new Transaction
             {
-                UserId = userId, // FIXED: Removed .ToString()
+                UserId = userId,
                 TransactionAmount = total,
                 TransactionType = "Debit",
                 Reference = $"Order #{order.OrderId}",
@@ -112,11 +115,17 @@ public class CheckoutService : ICheckoutService
                 Order = order
             });
 
-            // 7. Clear Cart
+            // 8. Clear Cart
             _repository.RemoveCartItems(cartItems);
 
+            // 9. Commit (Single SaveChanges to rule them all)
             await _repository.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
+
+            // LOG SUCCESS (No PII)
+            _logger.LogInformation(
+                "Checkout successful. Outcome: {Outcome}, OrderId: {OrderId}, UserId: {UserId}, TotalAmount: {TotalAmount}",
+                "Success", order.OrderId, userId, total);
 
             return new CheckoutResponseDto
             {
@@ -128,8 +137,13 @@ public class CheckoutService : ICheckoutService
                 TotalAmount = order.TotalAmount
             };
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            // LOG FAILURE (No PII)
+            _logger.LogWarning(ex,
+                "Checkout failed. Outcome: {Outcome}, UserId: {UserId}, Reason: {Reason}",
+                "Failure", userId, ex.Message);
+
             await transaction.RollbackAsync(cancellationToken);
             throw;
         }
