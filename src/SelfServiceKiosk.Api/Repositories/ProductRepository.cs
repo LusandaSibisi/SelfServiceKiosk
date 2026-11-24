@@ -21,6 +21,7 @@ public class ProductRepository : IProductRepository
         var query = _context.Products
             .AsNoTracking()
             .Include(p => p.Category)
+            .Where(p => p.Category != null && p.Category.IsActive)
             .AsQueryable();
 
         if (categoryId.HasValue)
@@ -75,8 +76,13 @@ public class ProductRepository : IProductRepository
         int categoryId, int page, int pageSize, CancellationToken cancellationToken = default)
     {
         var query = _context.Products
-            .AsNoTracking()
-            .Where(p => p.CategoryId == categoryId && p.IsActive && p.StockQuantity > 0);
+    .AsNoTracking()
+    .Where(p =>
+        p.CategoryId == categoryId &&
+        p.Category != null &&
+        p.Category.IsActive &&
+        p.IsActive &&
+        p.StockQuantity > 0);
 
         var totalCount = await query.CountAsync(cancellationToken);
 
@@ -104,8 +110,12 @@ public class ProductRepository : IProductRepository
     {
         // FIXED: Added '&& p.StockQuantity > 0' to hide out-of-stock items
         var query = _context.Products
-            .AsNoTracking()
-            .Where(p => p.IsActive && p.StockQuantity > 0);
+    .AsNoTracking()
+    .Where(p =>
+        p.IsActive &&
+        p.StockQuantity > 0 &&
+        p.Category != null &&
+        p.Category.IsActive);
 
         if (!string.IsNullOrWhiteSpace(search))
         {
