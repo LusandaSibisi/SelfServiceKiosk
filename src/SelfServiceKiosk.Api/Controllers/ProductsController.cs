@@ -8,7 +8,7 @@ namespace SelfServiceKiosk.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorize(Roles = nameof(UserRole.SuperUser))]
+[Authorize]
 public class ProductsController : ControllerBase
 {
     private readonly IProductService _productService;

@@ -3,12 +3,15 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import UserDashboard from './pages/UserDashboard';
 import AdminDashboard from './pages/AdminDashboard';
-import StockPurchases from './pages/StockPurchases'; // <-- NEW
-// import LowStock from './pages/LowStock'; // <-- NEW
+import StockPurchases from './pages/StockPurchases';
 import Unauthorized from './pages/Unauthorized';
 import Profile from './pages/Profile';
 import ProtectedRoute from './routes/ProtectedRoute';
 import Basket from './pages/Basket';
+import UserOrders from './pages/UserOrders';
+import AdminOrders from './pages/AdminOrders';
+import Catalogue from './pages/Catalogue';
+import Wallet from './pages/Wallet'; 
 
 function App() {
   return (
@@ -18,19 +21,28 @@ function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/unauthorized" element={<Unauthorized />} />
 
-        <Route element={<ProtectedRoute />}>
-          <Route path="/user" element={<UserDashboard />} />
+        {/* USER ROUTES */}
+        <Route element={<ProtectedRoute requiredRole="User" />}>
+          {/* Changed to /dashboard to match UserNav */}
+          <Route path="/dashboard" element={<UserDashboard />} /> 
+          {/* Added the separate Catalogue route */}
+          <Route path="/catalogue" element={<Catalogue />} /> 
+          {/* Added the Wallet route */}
+          <Route path="/wallet" element={<Wallet />} /> 
+          
           <Route path="/profile" element={<Profile />} />
           <Route path="/basket" element={<Basket />} />
+          <Route path="/userorders" element={<UserOrders />} />
         </Route>
 
+        {/* ADMIN ROUTES */}
         <Route element={<ProtectedRoute requiredRole="SuperUser" />}>
           <Route path="/admin" element={<AdminDashboard />} />
-          {/* NEW ROUTES */}
           <Route path="/admin/stock-purchases" element={<StockPurchases />} />
-          {/* <Route path="/admin/low-stock" element={<LowStock />} /> */}
+          <Route path="/admin/adminorders" element={<AdminOrders />} />
         </Route>
 
+        {/* FALLBACK */}
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
     </BrowserRouter>

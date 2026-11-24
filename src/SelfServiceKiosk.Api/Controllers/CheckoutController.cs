@@ -17,8 +17,25 @@ namespace SelfServiceKiosk.Api.Controllers
             _checkoutService = checkoutService;
         }
 
-        // Extract UserId from JWT token (assuming you store it there like in CartController)
-        private int CurrentUserId => int.Parse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "1");
+        // FIXED: No more defaulting to "1". It checks all possible token claims.
+        private int CurrentUserId
+        {
+            get
+            {
+                var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+                if (string.IsNullOrEmpty(userIdClaim))
+                    userIdClaim = User.FindFirst(System.IdentityModel.Tokens.Jwt.JwtRegisteredClaimNames.Sub)?.Value;
+                if (string.IsNullOrEmpty(userIdClaim))
+                    userIdClaim = User.FindFirst("nameid")?.Value;
+                if (string.IsNullOrEmpty(userIdClaim))
+                    userIdClaim = User.FindFirst("userId")?.Value;
+
+                if (string.IsNullOrEmpty(userIdClaim))
+                    throw new UnauthorizedAccessException("User ID claim missing from token. Please log out and log in again.");
+
+                return int.Parse(userIdClaim);
+            }
+        }
 
         [HttpPost("preview")]
         public async Task<IActionResult> Preview([FromBody] CheckoutRequestDto request, CancellationToken cancellationToken)
@@ -31,6 +48,10 @@ namespace SelfServiceKiosk.Api.Controllers
             catch (ArgumentException ex)
             {
                 return BadRequest(new { Message = ex.Message });
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                return Unauthorized(new { Message = ex.Message });
             }
         }
 
@@ -45,6 +66,10 @@ namespace SelfServiceKiosk.Api.Controllers
             catch (ArgumentException ex)
             {
                 return BadRequest(new { Message = ex.Message });
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                return Unauthorized(new { Message = ex.Message });
             }
         }
     }

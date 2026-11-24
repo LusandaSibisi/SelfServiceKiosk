@@ -45,17 +45,33 @@ const UserNav = () => {
       
       <div style={{ display: 'flex', gap: '2rem', alignItems: 'center', marginLeft: '7rem' }}>
         <button 
-          onClick={() => navigate('/dashboard')} 
+          onClick={() => navigate('/catalogue')} 
           style={{ background: 'none', border: 'none', fontSize: '1rem', fontWeight: isActiveTab('catalogue') ? '700' : '500', color: isActiveTab('catalogue') ? 'var(--primary)' : 'var(--text-muted)', cursor: 'pointer' }}
         >
           Catalogue
         </button>
-        <button 
-          onClick={() => navigate('/dashboard?tab=wallet')} 
-          style={{ background: 'none', border: 'none', fontSize: '1rem', fontWeight: isActiveTab('wallet') ? '700' : '500', color: isActiveTab('wallet') ? 'var(--primary)' : 'var(--text-muted)', cursor: 'pointer' }}
+
+                <button 
+          onClick={() => navigate('/wallet')} 
+          style={{ 
+            background: 'none', 
+            border: 'none', 
+            fontSize: '1rem', 
+            fontWeight: location.pathname === '/wallet' ? '700' : '500', 
+            color: location.pathname === '/wallet' ? 'var(--primary)' : 'var(--text-muted)', 
+            cursor: 'pointer' 
+          }}
         >
           Wallet
         </button>
+
+        <button 
+          onClick={() => navigate('/userorders')} 
+          style={{ background: 'none', border: 'none', fontSize: '1rem', fontWeight: isActiveTab('userorders') ? '700' : '500', color: isActiveTab('userorders') ? 'var(--primary)' : 'var(--text-muted)', cursor: 'pointer' }}
+        >
+          Orders
+        </button>
+
       </div>
 
       <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
