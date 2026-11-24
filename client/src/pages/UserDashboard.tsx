@@ -1,6 +1,5 @@
 
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import apiClient from '../api/apiClient';
 import ProductList, { getImageUrl } from '../components/ProductList';
 import Wallet from '../components/Wallet';
@@ -43,8 +42,6 @@ const UserDashboard = () => {
   const [cartMessage, setCartMessage] = useState({ text: '', type: '' });
   const [isAddingToCart, setIsAddingToCart] = useState(false);
 
-  const navigate = useNavigate();
-
   // ==========================================
   // FETCH USER'S CART
   // ==========================================
@@ -53,8 +50,6 @@ const UserDashboard = () => {
     try {
       const res = await apiClient.get<CartResponse>('/Cart');
 
-      // This should return the basket belonging
-      // to the currently logged-in user.
       setCartItems(res.data.items || []);
 
     } catch (error) {
@@ -123,14 +118,15 @@ const UserDashboard = () => {
 
       // Update the selected product if its details are open.
       setSelectedProduct((previousProduct: any) => {
-        if (!previousProduct) return previousProduct;
+        if (!previousProduct) return null;
 
         const updatedSelected = fetchedProducts.find(
           (product: any) =>
             String(product.productId) === String(previousProduct.productId)
         );
 
-        return updatedSelected || previousProduct;
+        // Close the modal if the product is no longer available.
+        return updatedSelected || null;
       });
 
     } catch (error) {
@@ -203,16 +199,6 @@ const UserDashboard = () => {
   }, [activeTab, page, searchTerm]);
 
   // ==========================================
-  // LOGOUT
-  // ==========================================
-
-  const handleLogout = () => {
-    localStorage.removeItem('jwtToken');
-
-    navigate('/login');
-  };
-
-  // ==========================================
   // ADD TO CART
   // ==========================================
 
@@ -252,7 +238,6 @@ const UserDashboard = () => {
       });
 
       // Refresh the basket after a successful addition.
-      // The displayed stock will automatically update.
       await fetchCart();
 
       setCartMessage({
@@ -296,7 +281,6 @@ const UserDashboard = () => {
   return (
     <div className="dashboard-layout">
       <UserNav />
-      
 
       <div className="content-area">
 
