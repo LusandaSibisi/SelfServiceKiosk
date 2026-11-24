@@ -33,7 +33,7 @@ const Login = () => {
       if (decoded.role === 'SuperUser') {
         navigate('/admin');
       } else {
-        navigate('/user');
+        navigate('/dashboard');
       }
     } catch (err: any) {
       if (err.response?.status === 401) setError('Invalid email or password.');

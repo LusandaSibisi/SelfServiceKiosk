@@ -62,12 +62,14 @@ const AdminNav = () => {
           Stock Purchases
         </button>
         
-        {/* <button 
-          onClick={() => navigate('/admin/low-stock')} 
-          style={{ background: 'none', border: 'none', fontSize: '1rem', cursor: 'pointer', transition: 'all 0.2s', fontWeight: isActivePage('/admin/low-stock') ? '700' : '500', color: isActivePage('/admin/low-stock') ? 'var(--primary)' : 'var(--text-muted)' }}
+        <button 
+          onClick={() => navigate('/admin/adminorders')} 
+          style={{ background: 'none', border: 'none', fontSize: '1rem', cursor: 'pointer', transition: 'all 0.2s', fontWeight: isActivePage('/admin/admin-orders') ? '700' : '500', color: isActivePage('/admin/admin-orders') ? 'var(--primary)' : 'var(--text-muted)' }}
         >
-          Low Stock
-        </button> */}
+          Orders
+        </button>
+
+
       </div>
 
       <div style={{ flex: 1, display: 'flex', justifyContent: 'flex-end', gap: '1rem', alignItems: 'center' }}>

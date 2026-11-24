@@ -6,6 +6,7 @@ import ProductList, { getImageUrl } from '../components/ProductList';
 import Wallet from '../components/Wallet';
 import Modal from '../components/Modal';
 import { formatZAR } from '../utils/formatCurrency';
+import UserNav from '../components/UserNav';
 
 // ==========================================
 // TYPES
@@ -294,94 +295,8 @@ const UserDashboard = () => {
 
   return (
     <div className="dashboard-layout">
-      <nav className="navbar">
-
-        <h2 style={{
-          margin: 0,
-          color: 'var(--primary)',
-          fontWeight: '800',
-          letterSpacing: '-0.5px'
-        }}>
-          Kiosk.
-        </h2>
-
-        <div style={{
-          display: 'flex',
-          gap: '2rem',
-          alignItems: 'center',
-          marginLeft: '7rem'
-        }}>
-          <button
-            onClick={() => setActiveTab('catalogue')}
-            style={{
-              background: 'none',
-              border: 'none',
-              fontSize: '1rem',
-              fontWeight: activeTab === 'catalogue' ? '700' : '500',
-              color: activeTab === 'catalogue'
-                ? 'var(--primary)'
-                : 'var(--text-muted)',
-              cursor: 'pointer'
-            }}
-          >
-            Catalogue
-          </button>
-
-          <button
-            onClick={() => setActiveTab('wallet')}
-            style={{
-              background: 'none',
-              border: 'none',
-              fontSize: '1rem',
-              fontWeight: activeTab === 'wallet' ? '700' : '500',
-              color: activeTab === 'wallet'
-                ? 'var(--primary)'
-                : 'var(--text-muted)',
-              cursor: 'pointer'
-            }}
-          >
-            Wallet
-          </button>
-        </div>
-
-        <div style={{
-          display: 'flex',
-          gap: '1rem',
-          alignItems: 'center'
-        }}>
-          <span style={{
-            fontWeight: 'bold',
-            color: 'var(--text-main)',
-            marginRight: '1rem'
-          }}>
-            Balance: {formatZAR(balance)}
-          </span>
-
-          <button
-            onClick={() => navigate('/basket')}
-            className="btn btn-outline"
-            style={{ width: 'auto' }}
-          >
-            Cart
-          </button>
-
-          <button
-            onClick={() => navigate('/profile')}
-            className="btn btn-outline"
-            style={{ width: 'auto' }}
-          >
-            My Profile
-          </button>
-
-          <button
-            onClick={handleLogout}
-            className="btn btn-black"
-            style={{ width: 'auto' }}
-          >
-            Logout
-          </button>
-        </div>
-      </nav>
+      <UserNav />
+      
 
       <div className="content-area">
 
@@ -449,6 +364,31 @@ const UserDashboard = () => {
                 }}
               />
             </div>
+
+            {/* CATALOGUE CART NOTIFICATION */}
+            {cartMessage.text && (
+              <div style={{
+                padding: '1rem',
+                marginBottom: '1.5rem',
+                borderRadius: '10px',
+                backgroundColor: cartMessage.type === 'success'
+                  ? '#D1FAE5'
+                  : '#FEE2E2',
+                color: cartMessage.type === 'success'
+                  ? '#065F46'
+                  : '#991B1B',
+                border: `1px solid ${
+                  cartMessage.type === 'success'
+                    ? '#6EE7B7'
+                    : '#FCA5A5'
+                }`,
+                fontWeight: 'bold',
+                textAlign: 'center',
+                fontSize: '1rem'
+              }}>
+                {cartMessage.text}
+              </div>
+            )}
 
             <ProductList
               products={displayedProducts}
