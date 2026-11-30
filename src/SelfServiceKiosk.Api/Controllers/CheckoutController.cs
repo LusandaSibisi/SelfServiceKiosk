@@ -72,5 +72,22 @@ namespace SelfServiceKiosk.Api.Controllers
                 return Unauthorized(new { Message = ex.Message });
             }
         }
+
+
+        [HttpPost("admin-checkout")]
+        [Authorize(Roles = "Admin,SuperUser")]
+        public async Task<IActionResult> AdminCheckout([FromBody] AdminCheckoutRequestDto request, CancellationToken cancellationToken)
+        {
+            try
+            {
+                var result = await _checkoutService.ProcessAdminCheckoutAsync(request, cancellationToken);
+                return Ok(result);
+            }
+            catch (ArgumentException ex)
+            {
+                // Returning the raw message ensures it hits the frontend directly
+                return BadRequest(new { message = ex.Message });
+            }
+        }
     }
 }

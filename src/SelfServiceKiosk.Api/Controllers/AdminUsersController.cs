@@ -73,7 +73,9 @@ public class AdminUsersController : ControllerBase
 
     private int GetCurrentUserId()
     {
+        // Changed to check both claim types, just like the other controllers
         var claim = User.FindFirstValue(KioskClaimTypes.UserId)
+                    ?? User.FindFirstValue(ClaimTypes.NameIdentifier)
                     ?? throw new InvalidOperationException("Token missing user id.");
         return int.Parse(claim, CultureInfo.InvariantCulture);
     }

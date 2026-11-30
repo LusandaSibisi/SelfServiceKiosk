@@ -120,15 +120,13 @@ const Basket = () => {
   // ==========================================
 
   const handleCheckout = () => {
-    if (cartItems.length === 0) {
-      setError('Your basket is currently empty.');
-      return;
-    }
+  if (cartItems.length === 0) {
+    setError('Your basket is currently empty.');
+    return;
+  }
 
-    alert(
-      `Proceeding to checkout with total: ${formatZAR(cartTotal)}`
-    );
-  };
+  navigate('/checkout');
+};
 
   // ==========================================
   // LOADING SCREEN
