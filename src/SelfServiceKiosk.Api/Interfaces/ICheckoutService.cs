@@ -6,5 +6,6 @@ namespace SelfServiceKiosk.Api.Interfaces
     {
         Task<CheckoutResponseDto> PreviewCheckoutAsync(int userId, CheckoutRequestDto request, CancellationToken cancellationToken = default);
         Task<CheckoutResponseDto> ProcessCheckoutAsync(int userId, CheckoutRequestDto request, CancellationToken cancellationToken = default);
+        Task<CheckoutResponseDto> ProcessAdminCheckoutAsync(AdminCheckoutRequestDto request, CancellationToken cancellationToken = default);
     }
 }

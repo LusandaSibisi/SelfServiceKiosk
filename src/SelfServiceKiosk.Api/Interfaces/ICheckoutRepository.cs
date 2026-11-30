@@ -13,5 +13,7 @@ namespace SelfServiceKiosk.Api.Interfaces
         void AddTransaction(Transaction transaction);
         void RemoveCartItems(IEnumerable<Basket> cartItems);
         Task SaveChangesAsync(CancellationToken cancellationToken = default);
+
+        Task<List<Product>> GetProductsByIdsAsync(List<int> productIds, CancellationToken cancellationToken = default);
     }
 }

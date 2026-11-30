@@ -69,6 +69,16 @@ const AdminNav = () => {
           Orders
         </button>
 
+        <button 
+          onClick={() => navigate('/admin/assisted-checkout')} 
+          style={{ 
+            background: 'none', border: 'none', fontSize: '1rem', cursor: 'pointer', transition: 'all 0.2s',
+            fontWeight: isActivePage('/admin/assisted-checkout') ? '700' : '500', // FIXED: Changed isActive to isActivePage
+            color: isActivePage('/admin/assisted-checkout') ? 'var(--primary)' : 'var(--text-muted)' 
+          }}
+        >
+          Assisted Checkout
+        </button>
 
       </div>
 

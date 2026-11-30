@@ -65,4 +65,12 @@ public class CartController : ControllerBase
                     ?? throw new InvalidOperationException("Token missing user ID.");
         return int.Parse(claim, CultureInfo.InvariantCulture);
     }
+
+    [HttpGet("admin/{userId}")]
+    [Authorize(Roles = "SuperUser")]
+    public async Task<IActionResult> GetUserCartForAdmin(int userId, CancellationToken cancellationToken)
+    {
+        var cart = await _cartService.GetCartAsync(userId, cancellationToken);
+        return Ok(cart);
+    }
 }

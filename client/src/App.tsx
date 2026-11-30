@@ -12,6 +12,9 @@ import UserOrders from './pages/UserOrders';
 import AdminOrders from './pages/AdminOrders';
 import Catalogue from './pages/Catalogue';
 import Wallet from './pages/Wallet'; 
+import Checkout from './pages/Checkout';
+import OrderSuccess from './pages/OrderSuccess';
+import AdminCheckout from './pages/AdminCheckout';
 
 function App() {
   return (
@@ -33,13 +36,19 @@ function App() {
           <Route path="/profile" element={<Profile />} />
           <Route path="/basket" element={<Basket />} />
           <Route path="/userorders" element={<UserOrders />} />
+
+          <Route path="/checkout" element={<Checkout />} />
+          <Route path="/order-success" element={<OrderSuccess />} />
         </Route>
+
+
 
         {/* ADMIN ROUTES */}
         <Route element={<ProtectedRoute requiredRole="SuperUser" />}>
           <Route path="/admin" element={<AdminDashboard />} />
           <Route path="/admin/stock-purchases" element={<StockPurchases />} />
           <Route path="/admin/adminorders" element={<AdminOrders />} />
+          <Route path="/admin/assisted-checkout" element={<AdminCheckout />} />
         </Route>
 
         {/* FALLBACK */}

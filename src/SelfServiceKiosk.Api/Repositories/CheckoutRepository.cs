@@ -51,5 +51,13 @@ namespace SelfServiceKiosk.Api.Repositories
         public void AddTransaction(Transaction transaction) => _context.Transaction.Add(transaction);
         public void RemoveCartItems(IEnumerable<Basket> cartItems) => _context.Basket.RemoveRange(cartItems);
         public async Task SaveChangesAsync(CancellationToken cancellationToken = default) => await _context.SaveChangesAsync(cancellationToken);
+
+        // ADD THIS METHOD:
+        public async Task<List<Product>> GetProductsByIdsAsync(List<int> productIds, CancellationToken cancellationToken = default)
+        {
+            return await _context.Products
+                .Where(p => productIds.Contains(p.ProductId))
+                .ToListAsync(cancellationToken);
+        }
     }
 }
