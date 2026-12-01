@@ -55,16 +55,18 @@ const AdminNav = () => {
           Manage Users
         </button>
 
+        {/* FIXED: Changed isActiveTab to isActivePage for the color property */}
         <button 
           onClick={() => navigate('/admin/stock-purchases')} 
-          style={{ background: 'none', border: 'none', fontSize: '1rem', cursor: 'pointer', transition: 'all 0.2s', fontWeight: isActivePage('/admin/stock-purchases') ? '700' : '500', color: isActiveTab('/admin/stock-purchases') ? 'var(--primary)' : 'var(--text-muted)' }}
+          style={{ background: 'none', border: 'none', fontSize: '1rem', cursor: 'pointer', transition: 'all 0.2s', fontWeight: isActivePage('/admin/stock-purchases') ? '700' : '500', color: isActivePage('/admin/stock-purchases') ? 'var(--primary)' : 'var(--text-muted)' }}
         >
           Stock Purchases
         </button>
         
+        {/* FIXED: Removed the hyphen from 'admin-orders' and changed isActiveTab to isActivePage for both properties */}
         <button 
           onClick={() => navigate('/admin/adminorders')} 
-          style={{ background: 'none', border: 'none', fontSize: '1rem', cursor: 'pointer', transition: 'all 0.2s', fontWeight: isActivePage('/admin/admin-orders') ? '700' : '500', color: isActiveTab('/admin/admin-orders') ? 'var(--primary)' : 'var(--text-muted)' }}
+          style={{ background: 'none', border: 'none', fontSize: '1rem', cursor: 'pointer', transition: 'all 0.2s', fontWeight: isActivePage('/admin/adminorders') ? '700' : '500', color: isActivePage('/admin/adminorders') ? 'var(--primary)' : 'var(--text-muted)' }}
         >
           Orders
         </button>
@@ -73,7 +75,7 @@ const AdminNav = () => {
           onClick={() => navigate('/admin/assisted-checkout')} 
           style={{ 
             background: 'none', border: 'none', fontSize: '1rem', cursor: 'pointer', transition: 'all 0.2s',
-            fontWeight: isActivePage('/admin/assisted-checkout') ? '700' : '500', // FIXED: Changed isActive to isActivePage
+            fontWeight: isActivePage('/admin/assisted-checkout') ? '700' : '500',
             color: isActivePage('/admin/assisted-checkout') ? 'var(--primary)' : 'var(--text-muted)' 
           }}
         >
