@@ -1,45 +1,64 @@
 import axios from 'axios';
 
-// 1. Create the Axios instance using the URL from our .env file
 const apiClient = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL,
-  headers: {
-    'Content-Type': 'application/json',
-  },
+  headers: { 'Content-Type': 'application/json' },
 });
 
-// 2. Request Interceptor: The "VIP Pass Attacher"
 apiClient.interceptors.request.use(
   (config) => {
-    // Look for the token in the browser's storage
     const token = localStorage.getItem('jwtToken'); 
-    if (token) {
-      // If we have a token, attach it to the headers
-      config.headers.Authorization = `Bearer ${token}`;
-    }
+    if (token) config.headers.Authorization = `Bearer ${token}`;
     return config;
   },
   (error) => Promise.reject(error)
 );
 
-// 3. Response Interceptor: The "Error Handler"
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response) {
-      // Check if the request specifically asked to skip the auto-redirect
-      const skipRedirect = error.config?.headers?.['X-Skip-Auth-Redirect'];
-
-      // 401: Token is invalid or expired
-      if (error.response.status === 401 && !skipRedirect) {
-        localStorage.removeItem('jwtToken'); 
-        window.location.href = '/login'; 
-      }
-      // 403: Forbidden
-      else if (error.response.status === 403 && !skipRedirect) {
-        alert("Access Denied: You do not have permission to view this.");
-      }
+    // 1. Network Error (No internet, server down)
+    if (!error.response) {
+      error.friendlyMessage = "Network error. Please check your connection or try again later.";
+      error.technicalDetails = error.message;
+      return Promise.reject(error);
     }
+
+    const { status, data } = error.response;
+    const traceId = data?.traceId ? `(Ref: ${data.traceId})` : '';
+
+    // 2. Handle specific Status Codes
+    switch (status) {
+      case 400:
+        error.friendlyMessage = data?.message || data?.title || "Invalid request. Please check your details.";
+        break;
+      case 401:
+        error.friendlyMessage = "Your session has expired. Please log in again.";
+        // Auto-redirect to login if not already there
+        if (!window.location.pathname.includes('/login')) {
+          localStorage.removeItem('jwtToken');
+          window.location.href = '/login';
+        }
+        break;
+      case 403:
+        error.friendlyMessage = "Access denied. You do not have permission to do this.";
+        break;
+      case 404:
+        error.friendlyMessage = "The requested item or page could not be found.";
+        break;
+      case 409:
+        error.friendlyMessage = data?.message || "Conflict. The item might be out of stock or already exists.";
+        break;
+      case 500:
+        error.friendlyMessage = `Server error. Our team has been notified. ${traceId}`;
+        break;
+      default:
+        error.friendlyMessage = "An unexpected error occurred. Please try again.";
+    }
+
+    // Attach technical details for the "Show Details" toggle
+    error.technicalDetails = `Status ${status}: ${data?.message || data?.title || error.message}`;
+    
     return Promise.reject(error);
   }
 );

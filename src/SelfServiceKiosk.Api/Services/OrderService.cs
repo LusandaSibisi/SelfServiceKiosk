@@ -39,7 +39,7 @@ namespace SelfServiceKiosk.Api.Services
             };
         }
 
-        // NEW: Allows a normal user to cancel their own order
+        // Allows a normal user to cancel their own order
         public async Task<OrderDto> CancelOrderAsync(int userId, int orderId, CancellationToken cancellationToken = default)
         {
             var order = await _repository.GetOrderByIdAsync(orderId, cancellationToken);
@@ -51,6 +51,41 @@ namespace SelfServiceKiosk.Api.Services
 
             // Re-use the existing status update logic (which handles the refund and stock)
             return await UpdateOrderStatusAsync(orderId, "Cancelled", cancellationToken);
+        }
+
+        public async Task<OrderDetailsDto> GetOrderDetailsAsync(int userId, int orderId, CancellationToken cancellationToken = default)
+        {
+            var order = await _repository.GetOrderByIdAsync(orderId, cancellationToken);
+
+            if (order == null)
+                throw new ArgumentException("Order not found.");
+
+            // Security: Ensure the user owns the order
+            if (order.UserId != userId)
+                throw new ArgumentException("You do not have permission to view this order.");
+
+            return new OrderDetailsDto
+            {
+                OrderId = order.OrderId,
+                OrderDateUtc = order.OrderDateUtc,
+                TotalAmount = order.TotalAmount,
+                Status = order.Status,
+                FulfilmentType = order.FulfilmentType,
+                DeliveryAddress = order.DeliveryAddress,
+
+                // Calculate Subtotal and Delivery Fee
+                Subtotal = order.OrderItems.Sum(i => i.LineTotal),
+                DeliveryFee = order.TotalAmount - order.OrderItems.Sum(i => i.LineTotal),
+
+                Items = order.OrderItems.Select(i => new OrderItemDto
+                {
+                    ProductId = i.ProductId,
+                    ProductName = i.Product?.Name ?? "Unknown Item",
+                    Quantity = i.Quantity,
+                    UnitPrice = i.UnitPrice,
+                    LineTotal = i.LineTotal
+                }).ToList()
+            };
         }
 
         public async Task<OrderDto> UpdateOrderStatusAsync(int orderId, string newStatus, CancellationToken cancellationToken = default)
@@ -74,7 +109,7 @@ namespace SelfServiceKiosk.Api.Services
                         TransactionType = "Credit",
                         Reference = $"Refund for Cancelled Order #{order.OrderId}",
                         Timestamp = DateTime.UtcNow,
-                        BalanceAfterTransaction = 0
+                        BalanceAfterTransaction = 0 // Note: If you want exact balance history, you would fetch the current balance here + TotalAmount
                     });
 
                     foreach (var item in order.OrderItems)
@@ -151,7 +186,7 @@ namespace SelfServiceKiosk.Api.Services
             if (order.Status == "Placed")
             {
                 dto.ValidNextStatuses.Add("Cancelled");
-                dto.ValidNextStatuses.Add(order.FulfilmentType == "Delivery" ? "Out for delivery" : "Ready for collection");
+                dto.ValidNextStatuses.Add(order.FulfilmentType.Equals("Delivery", StringComparison.OrdinalIgnoreCase) ? "Out for delivery" : "Ready for collection");
             }
             else if (order.Status == "Out for delivery" || order.Status == "Ready for collection")
             {

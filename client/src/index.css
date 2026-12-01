@@ -160,3 +160,43 @@ p { color: var(--text-muted); margin-bottom: 1rem; }
   margin-right: 0.5rem;
   margin-top: 1rem;
 }
+
+/* --- TOUCH TARGETS (Minimum 44x44px for Kiosks) --- */
+button, 
+.btn, 
+input, 
+select, 
+textarea {
+  min-height: 48px; 
+  font-size: 1rem; /* Prevents iOS auto-zoom */
+}
+
+.btn {
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.btn:active {
+  transform: scale(0.98); /* Visual feedback for touch */
+}
+
+/* --- CONTRAST ENHANCEMENTS --- */
+:root {
+  --text-main: #0F172A; /* Very dark slate for contrast */
+  --text-muted: #475569; /* Medium slate for descriptions (WCAG AA compliant) */
+  --danger: #DC2626; 
+  --success: #059669;
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}

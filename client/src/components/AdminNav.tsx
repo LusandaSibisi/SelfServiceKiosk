@@ -57,14 +57,14 @@ const AdminNav = () => {
 
         <button 
           onClick={() => navigate('/admin/stock-purchases')} 
-          style={{ background: 'none', border: 'none', fontSize: '1rem', cursor: 'pointer', transition: 'all 0.2s', fontWeight: isActivePage('/admin/stock-purchases') ? '700' : '500', color: isActivePage('/admin/stock-purchases') ? 'var(--primary)' : 'var(--text-muted)' }}
+          style={{ background: 'none', border: 'none', fontSize: '1rem', cursor: 'pointer', transition: 'all 0.2s', fontWeight: isActivePage('/admin/stock-purchases') ? '700' : '500', color: isActiveTab('/admin/stock-purchases') ? 'var(--primary)' : 'var(--text-muted)' }}
         >
           Stock Purchases
         </button>
         
         <button 
           onClick={() => navigate('/admin/adminorders')} 
-          style={{ background: 'none', border: 'none', fontSize: '1rem', cursor: 'pointer', transition: 'all 0.2s', fontWeight: isActivePage('/admin/admin-orders') ? '700' : '500', color: isActivePage('/admin/admin-orders') ? 'var(--primary)' : 'var(--text-muted)' }}
+          style={{ background: 'none', border: 'none', fontSize: '1rem', cursor: 'pointer', transition: 'all 0.2s', fontWeight: isActivePage('/admin/admin-orders') ? '700' : '500', color: isActiveTab('/admin/admin-orders') ? 'var(--primary)' : 'var(--text-muted)' }}
         >
           Orders
         </button>
