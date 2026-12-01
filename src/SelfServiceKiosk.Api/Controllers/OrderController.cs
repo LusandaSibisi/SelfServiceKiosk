@@ -100,5 +100,19 @@ namespace SelfServiceKiosk.Api.Controllers
                 return BadRequest(new { Message = ex.Message });
             }
         }
+
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetOrderDetails(int id, CancellationToken cancellationToken)
+        {
+            try
+            {
+                var result = await _orderService.GetOrderDetailsAsync(CurrentUserId, id, cancellationToken);
+                return Ok(result);
+            }
+            catch (ArgumentException ex)
+            {
+                return NotFound(new { Message = ex.Message });
+            }
+        }
     }
 }
