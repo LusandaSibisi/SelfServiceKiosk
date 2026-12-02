@@ -200,3 +200,11 @@ textarea {
     opacity: 1;
   }
 }
+
+/* Forces inputs and textareas to inherit the website's font */
+input, 
+textarea, 
+select, 
+button {
+  font-family: inherit;
+}

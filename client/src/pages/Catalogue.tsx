@@ -135,7 +135,7 @@ const Catalogue = () => {
 
   const handleAddToCart = async (productId: number) => {
     setIsAddingToCart(true);
-    setToast({ text: '', type: '' }); // Clear any existing toast
+    // setToast({ text: '', type: '' }); 
 
     try {
       const product = products.find(item => String(item.productId) === String(productId));
