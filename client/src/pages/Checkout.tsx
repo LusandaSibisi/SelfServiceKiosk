@@ -310,7 +310,7 @@ const Checkout = () => {
               fontWeight: '600'
             }}
           >
-            Choose how you would like to receive your order
+            Choose how you would like to receive your order.
           </label>
 
           <select
@@ -352,7 +352,7 @@ const Checkout = () => {
                 id="deliveryAddress"
                 value={deliveryAddress}
                 onChange={(e) => setDeliveryAddress(e.target.value)}
-                placeholder="Enter your full delivery address"
+                placeholder="Enter your full delivery address."
                 rows={3}
                 style={{
                   width: '100%',

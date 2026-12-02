@@ -6,6 +6,7 @@ import ProductList from '../components/ProductList';
 import AddProductForm from '../components/AddProductForm';
 import AdminNav from '../components/AdminNav';
 import Modal from '../components/Modal'; 
+import PageLayout from '../components/PageLayout';
 
 const AdminDashboard = () => {
   const [searchParams] = useSearchParams();
@@ -342,163 +343,512 @@ const AdminDashboard = () => {
           </>
         )}
 
+        
         {/* ================= CATEGORIES TAB ================= */}
         {activeTab === 'categories' && (
-          <div>
-             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem', flexWrap: 'wrap', gap: '1rem' }}>
-              <div>
-                <h1 style={{ marginBottom: '0.5rem' }}>Categories Management</h1>
-                <p>Add, deactivate, and view current categories.</p>
-              </div>
-              
-              <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-                <input 
-                  type="text" 
-                  placeholder="Search categories..." 
-                  className="form-control" 
-                  value={categorySearch} 
-                  onChange={(e) => setCategorySearch(e.target.value)}
-                  style={{ width: '300px', borderRadius: '50px', padding: '0.75rem 1.5rem' }}
-                />
-                <button onClick={() => setIsAddingCategory(true)} className="btn btn-primary" style={{ width: 'auto' }}>+ Add Category</button>
-              </div>
-            </div>
+          <PageLayout
+            pagination={
+              <div style={{
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                gap: '1rem'
+              }}>
+                <button
+                  disabled={categoryPage === 1}
+                  onClick={() => setCategoryPage(categoryPage - 1)}
+                  className="btn btn-outline"
+                  style={{
+                    width: 'auto',
+                    opacity: categoryPage === 1 ? 0.5 : 1
+                  }}
+                >
+                  Previous
+                </button>
 
-            {categoryError && <div style={{ color: 'var(--danger)', backgroundColor: '#FEE2E2', padding: '1rem', borderRadius: '8px', marginBottom: '1rem' }}>{categoryError}</div>}
-            {categorySuccess && <div style={{ color: 'var(--success)', backgroundColor: '#D1FAE5', padding: '1rem', borderRadius: '8px', marginBottom: '1rem' }}>{categorySuccess}</div>}
+                <span style={{
+                  fontWeight: '600',
+                  color: 'var(--text-muted)'
+                }}>
+                  Page {categoryPage} of {categoryTotalPages || 1}
+                </span>
 
-            <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-                <thead style={{ backgroundColor: '#F8FAFC', borderBottom: '1px solid var(--border-color)' }}>
-                  <tr>
-                    <th style={{ padding: '1rem' }}>Category Name</th>
-                    <th style={{ padding: '1rem' }}>Status</th>
-                    <th style={{ padding: '1rem', textAlign: 'right' }}>Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {categories.length === 0 ? (
-                    <tr><td colSpan={3} style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)' }}>No categories found.</td></tr>
-                  ) : (
-                    categories.map((c: any) => (
-                      <tr key={c.categoryId} style={{ borderBottom: '1px solid var(--border-color)' }}>
-                        <td style={{ padding: '1rem', fontWeight: '500' }}>{c.name}</td>
-                        <td style={{ padding: '1rem' }}>
-                          <span style={{ color: c.isActive ? 'var(--success)' : 'var(--danger)', fontWeight: 'bold' }}>
-                            {c.isActive ? 'Active' : 'Deactivated'}
-                          </span>
-                        </td>
-                        <td style={{ padding: '1rem', textAlign: 'right' }}>
-                          {c.isActive ? (
-                            <button onClick={() => handleDeactivateCategory(c.categoryId)} className="btn btn-outline" style={{ width: 'auto', color: 'var(--danger)', borderColor: 'var(--danger)', padding: '0.5rem 1rem', fontSize: '0.85rem' }}>Deactivate</button>
-                          ) : (
-                            <button onClick={() => handleReactivateCategory(c.categoryId)} className="btn btn-outline" style={{ width: 'auto', color: 'var(--success)', borderColor: 'var(--success)', padding: '0.5rem 1rem', fontSize: '0.85rem' }}>Reactivate</button>
-                          )}
+                <button
+                  disabled={categoryPage >= categoryTotalPages}
+                  onClick={() => setCategoryPage(categoryPage + 1)}
+                  className="btn btn-outline"
+                  style={{
+                    width: 'auto',
+                    opacity: categoryPage >= categoryTotalPages ? 0.5 : 1
+                  }}
+                >
+                  Next
+                </button>
+              </div>
+            }
+          >
+
+            <div>
+              <div style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                marginBottom: '2rem',
+                flexWrap: 'wrap',
+                gap: '1rem'
+              }}>
+                <div>
+                  <h1 style={{ marginBottom: '0.5rem' }}>
+                    Categories Management
+                  </h1>
+                  <p>Add, deactivate, and view current categories.</p>
+                </div>
+
+                <div style={{
+                  display: 'flex',
+                  gap: '1rem',
+                  alignItems: 'center'
+                }}>
+                  <input
+                    type="text"
+                    placeholder="Search categories..."
+                    className="form-control"
+                    value={categorySearch}
+                    onChange={(e) => setCategorySearch(e.target.value)}
+                    style={{
+                      width: '300px',
+                      borderRadius: '50px',
+                      padding: '0.75rem 1.5rem'
+                    }}
+                  />
+
+                  <button
+                    onClick={() => setIsAddingCategory(true)}
+                    className="btn btn-primary"
+                    style={{ width: 'auto' }}
+                  >
+                    + Add Category
+                  </button>
+                </div>
+              </div>
+
+              {categoryError && (
+                <div style={{
+                  color: 'var(--danger)',
+                  backgroundColor: '#FEE2E2',
+                  padding: '1rem',
+                  borderRadius: '8px',
+                  marginBottom: '1rem'
+                }}>
+                  {categoryError}
+                </div>
+              )}
+
+              {categorySuccess && (
+                <div style={{
+                  color: 'var(--success)',
+                  backgroundColor: '#D1FAE5',
+                  padding: '1rem',
+                  borderRadius: '8px',
+                  marginBottom: '1rem'
+                }}>
+                  {categorySuccess}
+                </div>
+              )}
+
+              <div className="card" style={{
+                padding: 0,
+                overflow: 'hidden'
+              }}>
+                <table style={{
+                  width: '100%',
+                  borderCollapse: 'collapse',
+                  textAlign: 'left'
+                }}>
+                  <thead style={{
+                    backgroundColor: '#F8FAFC',
+                    borderBottom: '1px solid var(--border-color)'
+                  }}>
+                    <tr>
+                      <th style={{ padding: '1rem' }}>Category Name</th>
+                      <th style={{ padding: '1rem' }}>Status</th>
+                      <th style={{
+                        padding: '1rem',
+                        textAlign: 'right'
+                      }}>
+                        Actions
+                      </th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    {categories.length === 0 ? (
+                      <tr>
+                        <td colSpan={3} style={{
+                          padding: '2rem',
+                          textAlign: 'center',
+                          color: 'var(--text-muted)'
+                        }}>
+                          No categories found.
                         </td>
                       </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
+                    ) : (
+                      categories.map((c: any) => (
+                        <tr
+                          key={c.categoryId}
+                          style={{
+                            borderBottom: '1px solid var(--border-color)'
+                          }}
+                        >
+                          <td style={{
+                            padding: '1rem',
+                            fontWeight: '500'
+                          }}>
+                            {c.name}
+                          </td>
+
+                          <td style={{ padding: '1rem' }}>
+                            <span style={{
+                              color: c.isActive
+                                ? 'var(--success)'
+                                : 'var(--danger)',
+                              fontWeight: 'bold'
+                            }}>
+                              {c.isActive ? 'Active' : 'Deactivated'}
+                            </span>
+                          </td>
+
+                          <td style={{
+                            padding: '1rem',
+                            textAlign: 'right'
+                          }}>
+                            {c.isActive ? (
+                              <button
+                                onClick={() => handleDeactivateCategory(c.categoryId)}
+                                className="btn btn-outline"
+                                style={{
+                                  width: 'auto',
+                                  color: 'var(--danger)',
+                                  borderColor: 'var(--danger)',
+                                  padding: '0.5rem 1rem',
+                                  fontSize: '0.85rem'
+                                }}
+                              >
+                                Deactivate
+                              </button>
+                            ) : (
+                              <button
+                                onClick={() => handleReactivateCategory(c.categoryId)}
+                                className="btn btn-outline"
+                                style={{
+                                  width: 'auto',
+                                  color: 'var(--success)',
+                                  borderColor: 'var(--success)',
+                                  padding: '0.5rem 1rem',
+                                  fontSize: '0.85rem'
+                                }}
+                              >
+                                Reactivate
+                              </button>
+                            )}
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+
+              <Modal
+                isOpen={isAddingCategory}
+                onClose={() => setIsAddingCategory(false)}
+                title="Add New Category"
+              >
+                <form onSubmit={handleCreateCategory}>
+                  <div className="form-group">
+                    <label>Category Name *</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      value={newCategoryName}
+                      onChange={(e) => setNewCategoryName(e.target.value)}
+                      placeholder="e.g. Electronics"
+                      maxLength={50}
+                      required
+                    />
+                  </div>
+
+                  <div style={{
+                    display: 'flex',
+                    gap: '1rem',
+                    marginTop: '1.5rem'
+                  }}>
+                    <button
+                      type="submit"
+                      className="btn btn-primary"
+                      style={{ width: '100%' }}
+                    >
+                      Create Category
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setIsAddingCategory(false)}
+                      className="btn btn-outline"
+                      style={{ width: '100%' }}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              </Modal>
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '1rem', marginTop: '2rem' }}>
-              <button disabled={categoryPage === 1} onClick={() => setCategoryPage(categoryPage - 1)} className="btn btn-outline" style={{ width: 'auto', opacity: categoryPage === 1 ? 0.5 : 1 }}>Previous</button>
-              <span style={{ fontWeight: '600', color: 'var(--text-muted)' }}>Page {categoryPage} of {categoryTotalPages || 1}</span>
-              <button disabled={categoryPage >= categoryTotalPages} onClick={() => setCategoryPage(categoryPage + 1)} className="btn btn-outline" style={{ width: 'auto', opacity: categoryPage >= categoryTotalPages ? 0.5 : 1 }}>Next</button>
-            </div>
-
-            <Modal isOpen={isAddingCategory} onClose={() => setIsAddingCategory(false)} title="Add New Category">
-              <form onSubmit={handleCreateCategory}>
-                <div className="form-group">
-                  <label>Category Name *</label>
-                  <input type="text" className="form-control" value={newCategoryName} onChange={(e) => setNewCategoryName(e.target.value)} placeholder="e.g. Electronics" maxLength={50} required />
-                </div>
-                <div style={{ display: 'flex', gap: '1rem', marginTop: '1.5rem' }}>
-                  <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>Create Category</button>
-                  <button type="button" onClick={() => setIsAddingCategory(false)} className="btn btn-outline" style={{ width: '100%' }}>Cancel</button>
-                </div>
-              </form>
-            </Modal>
-          </div>
+          </PageLayout>
         )}
 
+
+        
         {/* ================= USERS TAB ================= */}
         {activeTab === 'users' && (
-          <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem', flexWrap: 'wrap', gap: '1rem' }}>
-              <div>
-                <h1 style={{ marginBottom: '0.5rem' }}>User Management</h1>
-                <p>View, deactivate, and manage user accounts.</p>
-              </div>
-              
-              <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-                <input 
-                  type="text" 
-                  placeholder="Search users by name or email..." 
-                  className="form-control" 
-                  value={userSearch} 
-                  onChange={(e) => setUserSearch(e.target.value)}
-                  style={{ width: '300px', borderRadius: '50px', padding: '0.75rem 1.5rem' }}
-                />
-                <button className="btn btn-primary" style={{ width: 'auto' }}>+ Create Admin</button>
-              </div>
-            </div>
+          <PageLayout
+            pagination={
+              <div style={{
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                gap: '1rem'
+              }}>
+                <button
+                  disabled={userPage === 1}
+                  onClick={() => setUserPage(userPage - 1)}
+                  className="btn btn-outline"
+                  style={{
+                    width: 'auto',
+                    opacity: userPage === 1 ? 0.5 : 1
+                  }}
+                >
+                  Previous
+                </button>
 
-            {userError && <div style={{ color: 'var(--danger)', backgroundColor: '#FEE2E2', padding: '1rem', borderRadius: '8px', marginBottom: '1rem' }}>{userError}</div>}
-            {userSuccess && <div style={{ color: 'var(--success)', backgroundColor: '#D1FAE5', padding: '1rem', borderRadius: '8px', marginBottom: '1rem' }}>{userSuccess}</div>}
+                <span style={{
+                  fontWeight: '600',
+                  color: 'var(--text-muted)'
+                }}>
+                  Page {userPage} of {userTotalPages || 1}
+                </span>
 
-            <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-                <thead style={{ backgroundColor: '#F8FAFC', borderBottom: '1px solid var(--border-color)' }}>
-                  <tr>
-                    <th style={{ padding: '1rem' }}>Name</th>
-                    <th style={{ padding: '1rem' }}>Email</th>
-                    <th style={{ padding: '1rem' }}>Role</th>
-                    <th style={{ padding: '1rem' }}>Status</th>
-                    <th style={{ padding: '1rem', textAlign: 'right' }}>Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {users.length === 0 ? (
-                    <tr><td colSpan={5} style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)' }}>No users found.</td></tr>
-                  ) : (
-                    users.map((u: any) => (
-                      <tr key={u.userId} style={{ borderBottom: '1px solid var(--border-color)' }}>
-                        <td style={{ padding: '1rem' }}>{u.firstName} {u.secondName}</td>
-                        <td style={{ padding: '1rem', color: 'var(--text-muted)' }}>{u.email}</td>
-                        <td style={{ padding: '1rem' }}>
-                          <span style={{ padding: '0.25rem 0.75rem', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 'bold', backgroundColor: u.role === 'SuperUser' ? '#E0E7FF' : '#F1F5F9', color: u.role === 'SuperUser' ? '#3730A3' : '#475569' }}>
-                            {u.role}
-                          </span>
-                        </td>
-                        <td style={{ padding: '1rem' }}>
-                          <span style={{ color: u.isActive ? 'var(--success)' : 'var(--danger)', fontWeight: 'bold' }}>
-                            {u.isActive ? 'Active' : 'Deactivated'}
-                          </span>
-                        </td>
-                        <td style={{ padding: '1rem', textAlign: 'right' }}>
-                          {u.isActive ? (
-                            <button onClick={() => handleDeactivateUser(u.userId)} className="btn btn-outline" style={{ width: 'auto', color: 'var(--danger)', borderColor: 'var(--danger)', padding: '0.5rem 1rem', fontSize: '0.85rem' }}>Deactivate</button>
-                          ) : (
-                            <button onClick={() => handleReactivateUser(u.userId)} className="btn btn-outline" style={{ width: 'auto', color: 'var(--success)', borderColor: 'var(--success)', padding: '0.5rem 1rem', fontSize: '0.85rem' }}>Reactivate</button>
-                          )}
+                <button
+                  disabled={userPage >= userTotalPages}
+                  onClick={() => setUserPage(userPage + 1)}
+                  className="btn btn-outline"
+                  style={{
+                    width: 'auto',
+                    opacity: userPage >= userTotalPages ? 0.5 : 1
+                  }}
+                >
+                  Next
+                </button>
+              </div>
+            }
+          >
+
+            <div>
+              <div style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                marginBottom: '2rem',
+                flexWrap: 'wrap',
+                gap: '1rem'
+              }}>
+                <div>
+                  <h1 style={{ marginBottom: '0.5rem' }}>
+                    User Management
+                  </h1>
+                  <p>View, deactivate, and manage user accounts.</p>
+                </div>
+
+                <div style={{
+                  display: 'flex',
+                  gap: '1rem',
+                  alignItems: 'center'
+                }}>
+                  <input
+                    type="text"
+                    placeholder="Search users by name or email..."
+                    className="form-control"
+                    value={userSearch}
+                    onChange={(e) => setUserSearch(e.target.value)}
+                    style={{
+                      width: '300px',
+                      borderRadius: '50px',
+                      padding: '0.75rem 1.5rem'
+                    }}
+                  />
+
+                  <button
+                    className="btn btn-primary"
+                    style={{ width: 'auto' }}
+                  >
+                    + Create Admin
+                  </button>
+                </div>
+              </div>
+
+              {userError && (
+                <div style={{
+                  color: 'var(--danger)',
+                  backgroundColor: '#FEE2E2',
+                  padding: '1rem',
+                  borderRadius: '8px',
+                  marginBottom: '1rem'
+                }}>
+                  {userError}
+                </div>
+              )}
+
+              {userSuccess && (
+                <div style={{
+                  color: 'var(--success)',
+                  backgroundColor: '#D1FAE5',
+                  padding: '1rem',
+                  borderRadius: '8px',
+                  marginBottom: '1rem'
+                }}>
+                  {userSuccess}
+                </div>
+              )}
+
+              <div className="card" style={{
+                padding: 0,
+                overflow: 'hidden'
+              }}>
+                <table style={{
+                  width: '100%',
+                  borderCollapse: 'collapse',
+                  textAlign: 'left'
+                }}>
+                  <thead style={{
+                    backgroundColor: '#F8FAFC',
+                    borderBottom: '1px solid var(--border-color)'
+                  }}>
+                    <tr>
+                      <th style={{ padding: '1rem' }}>Name</th>
+                      <th style={{ padding: '1rem' }}>Email</th>
+                      <th style={{ padding: '1rem' }}>Role</th>
+                      <th style={{ padding: '1rem' }}>Status</th>
+                      <th style={{
+                        padding: '1rem',
+                        textAlign: 'right'
+                      }}>
+                        Actions
+                      </th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    {users.length === 0 ? (
+                      <tr>
+                        <td colSpan={5} style={{
+                          padding: '2rem',
+                          textAlign: 'center',
+                          color: 'var(--text-muted)'
+                        }}>
+                          No users found.
                         </td>
                       </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
+                    ) : (
+                      users.map((u: any) => (
+                        <tr
+                          key={u.userId}
+                          style={{
+                            borderBottom: '1px solid var(--border-color)'
+                          }}
+                        >
+                          <td style={{ padding: '1rem' }}>
+                            {u.firstName} {u.secondName}
+                          </td>
+
+                          <td style={{
+                            padding: '1rem',
+                            color: 'var(--text-muted)'
+                          }}>
+                            {u.email}
+                          </td>
+
+                          <td style={{ padding: '1rem' }}>
+                            <span style={{
+                              padding: '0.25rem 0.75rem',
+                              borderRadius: '999px',
+                              fontSize: '0.75rem',
+                              fontWeight: 'bold',
+                              backgroundColor: u.role === 'SuperUser'
+                                ? '#E0E7FF'
+                                : '#F1F5F9',
+                              color: u.role === 'SuperUser'
+                                ? '#3730A3'
+                                : '#475569'
+                            }}>
+                              {u.role}
+                            </span>
+                          </td>
+
+                          <td style={{ padding: '1rem' }}>
+                            <span style={{
+                              color: u.isActive
+                                ? 'var(--success)'
+                                : 'var(--danger)',
+                              fontWeight: 'bold'
+                            }}>
+                              {u.isActive ? 'Active' : 'Deactivated'}
+                            </span>
+                          </td>
+
+                          <td style={{
+                            padding: '1rem',
+                            textAlign: 'right'
+                          }}>
+                            {u.isActive ? (
+                              <button
+                                onClick={() => handleDeactivateUser(u.userId)}
+                                className="btn btn-outline"
+                                style={{
+                                  width: 'auto',
+                                  color: 'var(--danger)',
+                                  borderColor: 'var(--danger)',
+                                  padding: '0.5rem 1rem',
+                                  fontSize: '0.85rem'
+                                }}
+                              >
+                                Deactivate
+                              </button>
+                            ) : (
+                              <button
+                                onClick={() => handleReactivateUser(u.userId)}
+                                className="btn btn-outline"
+                                style={{
+                                  width: 'auto',
+                                  color: 'var(--success)',
+                                  borderColor: 'var(--success)',
+                                  padding: '0.5rem 1rem',
+                                  fontSize: '0.85rem'
+                                }}
+                              >
+                                Reactivate
+                              </button>
+                            )}
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '1rem', marginTop: '2rem' }}>
-              <button disabled={userPage === 1} onClick={() => setUserPage(userPage - 1)} className="btn btn-outline" style={{ width: 'auto', opacity: userPage === 1 ? 0.5 : 1 }}>Previous</button>
-              <span style={{ fontWeight: '600', color: 'var(--text-muted)' }}>Page {userPage} of {userTotalPages || 1}</span>
-              <button disabled={userPage >= userTotalPages} onClick={() => setUserPage(userPage + 1)} className="btn btn-outline" style={{ width: 'auto', opacity: userPage >= userTotalPages ? 0.5 : 1 }}>Next</button>
-            </div>
-          </div>
+          </PageLayout>
         )}
-
       </div>
     </div>
   );
