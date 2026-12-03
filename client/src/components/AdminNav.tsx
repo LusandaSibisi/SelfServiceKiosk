@@ -1,4 +1,5 @@
 import { useNavigate, useLocation } from 'react-router-dom';
+// import Profile from './pages/Profile';
 
 const AdminNav = () => {
   const navigate = useNavigate();

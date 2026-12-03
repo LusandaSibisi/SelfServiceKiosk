@@ -101,7 +101,7 @@ p { color: var(--text-muted); margin-bottom: 1rem; }
 
 /* Inputs */
 .form-group { margin-bottom: 1.25rem; text-align: left; }
-.form-group label { display: block; margin-bottom: 0.5rem; font-weight: 500; font-size: 0.9rem; color: var(--text-main); }
+.form-group label { display: block; margin-bottom: 0.5rem; font-weight: 500; font-size: 0.9rem; color: var(--text-main); padding-left: '100.5rem' }
 .form-control {
   width: 100%;
   padding: 0.75rem 1rem;

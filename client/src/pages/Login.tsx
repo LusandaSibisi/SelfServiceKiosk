@@ -53,7 +53,7 @@ const Login = () => {
         
         <form onSubmit={handleLogin}>
           <div className="form-group">
-            <label htmlFor="email">Email Address</label>
+            <label htmlFor="email"  style={{ display: 'block', marginBottom: '0.5rem', marginLeft: '17px' }}>Email Address</label>
             <input 
               type="email" 
               id="email"
@@ -65,7 +65,7 @@ const Login = () => {
           </div>
           
           <div className="form-group">
-            <label htmlFor="password">Password</label>
+            <label htmlFor="password"  style={{ display: 'block', marginBottom: '0.5rem', marginLeft: '16px' }}>Password</label>
             <div className="password-wrapper">
               <input 
                 type={showPassword ? "text" : "password"}

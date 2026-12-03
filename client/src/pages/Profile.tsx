@@ -37,10 +37,10 @@ const Profile = () => {
     setSuccess('');
 
     try {
+      // Notice we no longer send the email in the payload
       await apiClient.put('/profile', {
         firstName,
         secondName,
-        email,
       });
       
       setSuccess('Profile updated successfully!');
@@ -51,8 +51,6 @@ const Profile = () => {
     } catch (err: any) {
       // 3. CLEARLY DISPLAY VALIDATION ERRORS
       if (err.response?.status === 400 && err.response.data.errors) {
-        // ASP.NET Core returns validation errors as an object: { FirstName: ["Required"], ... }
-        // We flatten it into a readable string.
         const backendErrors = err.response.data.errors;
         const errorMessages = Object.values(backendErrors).flat().join(' ');
         setError(errorMessages || 'Please check your input.');
@@ -95,7 +93,7 @@ const Profile = () => {
 
           <form onSubmit={handleUpdate}>
             <div className="form-group">
-              <label htmlFor="firstName">First Name</label>
+              <label htmlFor="firstName" style={{ display: 'block', marginBottom: '0.5rem', marginLeft: '15px' }}>First Name</label>
               <input 
                 type="text" 
                 id="firstName"
@@ -106,7 +104,7 @@ const Profile = () => {
             </div>
 
             <div className="form-group">
-              <label htmlFor="secondName">Surname</label>
+              <label htmlFor="secondName" style={{ display: 'block', marginBottom: '0.5rem', marginLeft: '15px' }}>Surname</label>
               <input 
                 type="text" 
                 id="secondName"
@@ -117,14 +115,22 @@ const Profile = () => {
             </div>
             
             <div className="form-group">
-              <label htmlFor="email">Email Address</label>
+              <label htmlFor="email" style={{ display: 'block', marginBottom: '0.5rem', marginLeft: '15px' }}>Email Address</label>
               <input 
                 type="email" 
                 id="email"
                 className="form-control" 
                 value={email} 
-                onChange={(e) => setEmail(e.target.value)} 
+                readOnly // <--- THIS MAKES IT READ-ONLY
+                style={{ 
+                  backgroundColor: '#ffffff', // Grey out the background
+                  color: 'var(--text-muted)', 
+                  cursor: 'not-allowed' 
+                }}
               />
+              <small style={{ display: 'block', marginLeft: '15px', marginTop: '0.5rem', color: 'var(--text-muted)' }}>
+                Email addresses cannot be changed.
+              </small>
             </div>
             
             <button type="submit" className="btn btn-primary">Save Changes</button>

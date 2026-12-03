@@ -312,7 +312,7 @@ const StockPurchases = () => {
             )}
 
             <div className="form-group">
-              <label>Product *</label>
+              <label style={{ display: 'block', marginBottom: '0.5rem', marginLeft: '18px' }}>Product *</label>
               <select
                 className="form-control"
                 value={formData.productId}
@@ -331,7 +331,7 @@ const StockPurchases = () => {
             </div>
 
             <div className="form-group">
-              <label>Supplier Name *</label>
+              <label style={{ display: 'block', marginBottom: '0.5rem', marginLeft: '16px' }}>Supplier Name *</label>
               <input
                 type="text"
                 className="form-control"
@@ -344,7 +344,7 @@ const StockPurchases = () => {
             </div>
 
             <div className="form-group">
-              <label>Quantity *</label>
+              <label style={{ display: 'block', marginBottom: '0.5rem', marginLeft: '16px' }}>Quantity *</label>
               <input
                 type="number"
                 min="1"
@@ -358,7 +358,7 @@ const StockPurchases = () => {
             </div>
 
             <div className="form-group">
-              <label>Unit Cost (R) *</label>
+              <label style={{ display: 'block', marginBottom: '0.5rem', marginLeft: '16px' }}>Unit Cost (R) *</label>
               <input
                 type="number"
                 step="0.01"

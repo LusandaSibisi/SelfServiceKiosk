@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import apiClient from '../api/apiClient';
 import ProductList, { getImageUrl } from '../components/ProductList';
 import Wallet from '../components/Wallet';
@@ -38,9 +38,40 @@ const UserDashboard = () => {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
 
-  // Cart Feedback State
+  // Cart notification state
   const [cartMessage, setCartMessage] = useState({ text: '', type: '' });
   const [isAddingToCart, setIsAddingToCart] = useState(false);
+
+  // Keeps track of the notification timer
+  const toastTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // ==========================================
+  // SHOW FLOATING NOTIFICATION
+  // ==========================================
+
+  const showCartToast = (text: string, type: string, duration: number) => {
+    // Clear the previous notification timer
+    if (toastTimeout.current) {
+      clearTimeout(toastTimeout.current);
+    }
+
+    setCartMessage({ text, type });
+
+    // Automatically remove the notification
+    toastTimeout.current = setTimeout(() => {
+      setCartMessage({ text: '', type: '' });
+      toastTimeout.current = null;
+    }, duration);
+  };
+
+  // Clean up the timer when the component is removed
+  useEffect(() => {
+    return () => {
+      if (toastTimeout.current) {
+        clearTimeout(toastTimeout.current);
+      }
+    };
+  }, []);
 
   // ==========================================
   // FETCH USER'S CART
@@ -204,7 +235,6 @@ const UserDashboard = () => {
 
   const handleAddToCart = async (productId: number) => {
     setIsAddingToCart(true);
-    setCartMessage({ text: '', type: '' });
 
     try {
       // Find the original product stock.
@@ -221,12 +251,12 @@ const UserDashboard = () => {
         );
 
         if (availableStock <= 0) {
-          setCartMessage({
-            text: 'You have reached the available stock quantity.',
-            type: 'error'
-          });
+          showCartToast(
+            'You have reached the available stock quantity.',
+            'error',
+            3000
+          );
 
-          setIsAddingToCart(false);
           return;
         }
       }
@@ -240,14 +270,11 @@ const UserDashboard = () => {
       // Refresh the basket after a successful addition.
       await fetchCart();
 
-      setCartMessage({
-        text: 'Item added to cart successfully.',
-        type: 'success'
-      });
-
-      setTimeout(() => {
-        setCartMessage({ text: '', type: '' });
-      }, 3000);
+      showCartToast(
+        'Item added to cart successfully.',
+        'success',
+        3000
+      );
 
     } catch (err: any) {
       const errorMsg =
@@ -258,16 +285,13 @@ const UserDashboard = () => {
       const isStockError =
         /stock|quantity|insufficient|available/i.test(errorMsg);
 
-      setCartMessage({
-        text: isStockError
+      showCartToast(
+        isStockError
           ? 'Exceeded available stock quantity.'
           : errorMsg || 'Failed to add item to cart. Please try again.',
-        type: 'error'
-      });
-
-      setTimeout(() => {
-        setCartMessage({ text: '', type: '' });
-      }, 4000);
+        'error',
+        4000
+      );
 
     } finally {
       setIsAddingToCart(false);
@@ -335,44 +359,71 @@ const UserDashboard = () => {
                 Browse Catalogue
               </h1>
 
-              <input
-                type="text"
-                placeholder="Search products..."
-                className="form-control"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                style={{
-                  width: '300px',
-                  borderRadius: '50px',
-                  padding: '0.75rem 1.5rem'
-                }}
-              />
-            </div>
-
-            {/* CATALOGUE CART NOTIFICATION */}
-            {cartMessage.text && (
+              {/* SEARCH BAR AND FLOATING NOTIFICATION */}
               <div style={{
-                padding: '1rem',
-                marginBottom: '1.5rem',
-                borderRadius: '10px',
-                backgroundColor: cartMessage.type === 'success'
-                  ? '#D1FAE5'
-                  : '#FEE2E2',
-                color: cartMessage.type === 'success'
-                  ? '#065F46'
-                  : '#991B1B',
-                border: `1px solid ${
-                  cartMessage.type === 'success'
-                    ? '#6EE7B7'
-                    : '#FCA5A5'
-                }`,
-                fontWeight: 'bold',
-                textAlign: 'center',
-                fontSize: '1rem'
+                position: 'relative',
+                width: '300px',
+                maxWidth: '100%'
               }}>
-                {cartMessage.text}
+
+                {/* SMALL FLOATING NOTIFICATION */}
+                {cartMessage.text && (
+                  <div
+                    role="status"
+                    aria-live="polite"
+                    style={{
+                      position: 'absolute',
+                      bottom: 'calc(100% + 8px)',
+                      right: 0,
+                      width: '100%',
+                      minHeight: '48px',
+                      boxSizing: 'border-box',
+                      padding: '0.65rem 1rem',
+                      borderRadius: '50px',
+                      backgroundColor: cartMessage.type === 'success'
+                        ? '#D1FAE5'
+                        : '#FEE2E2',
+                      color: cartMessage.type === 'success'
+                        ? '#065F46'
+                        : '#991B1B',
+                      border: `1px solid ${
+                        cartMessage.type === 'success'
+                          ? '#6EE7B7'
+                          : '#FCA5A5'
+                      }`,
+                      fontWeight: '600',
+                      fontSize: '0.85rem',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      textAlign: 'center',
+                      boxShadow: '0 4px 12px rgba(0, 0, 0, 0.08)',
+                      zIndex: 1000,
+                      animation: 'userDashboardToastIn 0.2s ease-out'
+                    }}
+                  >
+                    {cartMessage.type === 'success' ? '✓ ' : '⚠ '}
+                    {cartMessage.text}
+                  </div>
+                )}
+
+                {/* SEARCH INPUT */}
+                <input
+                  type="text"
+                  placeholder="Search products..."
+                  className="form-control"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  style={{
+                    width: '100%',
+                    borderRadius: '50px',
+                    padding: '0.75rem 1.5rem',
+                    minHeight: '48px',
+                    boxSizing: 'border-box'
+                  }}
+                />
               </div>
-            )}
+            </div>
 
             <ProductList
               products={displayedProducts}
@@ -413,38 +464,12 @@ const UserDashboard = () => {
         isOpen={!!selectedProduct}
         onClose={() => {
           setSelectedProduct(null);
-          setCartMessage({ text: '', type: '' });
         }}
         title=""
         maxWidth="1100px"
       >
         {displayedSelectedProduct && (
           <div style={{ padding: '1rem' }}>
-
-            {/* CART SUCCESS / ERROR MESSAGE */}
-            {cartMessage.text && (
-              <div style={{
-                padding: '1rem',
-                marginBottom: '1.5rem',
-                borderRadius: '10px',
-                backgroundColor: cartMessage.type === 'success'
-                  ? '#D1FAE5'
-                  : '#FEE2E2',
-                color: cartMessage.type === 'success'
-                  ? '#065F46'
-                  : '#991B1B',
-                border: `1px solid ${
-                  cartMessage.type === 'success'
-                    ? '#6EE7B7'
-                    : '#FCA5A5'
-                }`,
-                fontWeight: 'bold',
-                textAlign: 'center',
-                fontSize: '1rem'
-              }}>
-                {cartMessage.text}
-              </div>
-            )}
 
             <div style={{
               display: 'grid',
@@ -557,6 +582,22 @@ const UserDashboard = () => {
           </div>
         )}
       </Modal>
+
+      {/* NOTIFICATION ANIMATION */}
+      <style>
+        {`
+          @keyframes userDashboardToastIn {
+            from {
+              opacity: 0;
+              transform: translateY(5px);
+            }
+            to {
+              opacity: 1;
+              transform: translateY(0);
+            }
+          }
+        `}
+      </style>
     </div>
   );
 };
