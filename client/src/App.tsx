@@ -16,7 +16,6 @@ import Checkout from './pages/Checkout';
 import OrderSuccess from './pages/OrderSuccess';
 import AdminCheckout from './pages/AdminCheckout';
 
-
 function App() {
   return (
     <BrowserRouter>
@@ -27,22 +26,14 @@ function App() {
 
         {/* USER ROUTES */}
         <Route element={<ProtectedRoute requiredRole="User" />}>
-          {/* Changed to /dashboard to match UserNav */}
           <Route path="/dashboard" element={<UserDashboard />} /> 
-          {/* Added the separate Catalogue route */}
           <Route path="/catalogue" element={<Catalogue />} /> 
-          {/* Added the Wallet route */}
           <Route path="/wallet" element={<Wallet />} /> 
-          
-          <Route path="/profile" element={<Profile />} />
           <Route path="/basket" element={<Basket />} />
           <Route path="/userorders" element={<UserOrders />} />
-
           <Route path="/checkout" element={<Checkout />} />
           <Route path="/order-success" element={<OrderSuccess />} />
         </Route>
-
-
 
         {/* ADMIN ROUTES */}
         <Route element={<ProtectedRoute requiredRole="SuperUser" />}>
@@ -50,6 +41,11 @@ function App() {
           <Route path="/admin/stock-purchases" element={<StockPurchases />} />
           <Route path="/admin/adminorders" element={<AdminOrders />} />
           <Route path="/admin/assisted-checkout" element={<AdminCheckout />} />
+        </Route>
+
+        {/* SHARED ROUTES (Accessible by BOTH User and SuperUser) */}
+        <Route element={<ProtectedRoute  />}>
+           <Route path="/profile" element={<Profile />} />
         </Route>
 
         {/* FALLBACK */}

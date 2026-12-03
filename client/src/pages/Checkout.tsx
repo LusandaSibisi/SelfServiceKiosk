@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import apiClient from '../api/apiClient';
 import UserNav from '../components/UserNav';
@@ -48,8 +48,46 @@ const Checkout = () => {
   const [loading, setLoading] = useState(true);
   const [processing, setProcessing] = useState(false);
 
-  const [error, setError] = useState('');
- 
+  // Notification state
+  const [toast, setToast] = useState({
+    text: '',
+    type: ''
+  });
+
+  const toastTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // ==========================================
+  // SHOW FLOATING NOTIFICATION
+  // ==========================================
+
+  const showToast = (message: string, duration: number = 4000) => {
+    if (toastTimeout.current) {
+      clearTimeout(toastTimeout.current);
+    }
+
+    setToast({
+      text: message,
+      type: 'error'
+    });
+
+    toastTimeout.current = setTimeout(() => {
+      setToast({
+        text: '',
+        type: ''
+      });
+
+      toastTimeout.current = null;
+    }, duration);
+  };
+
+  // Clean up notification timer
+  useEffect(() => {
+    return () => {
+      if (toastTimeout.current) {
+        clearTimeout(toastTimeout.current);
+      }
+    };
+  }, []);
 
   // ==========================================
   // FETCH CART
@@ -62,8 +100,9 @@ const Checkout = () => {
 
         setCartItems(res.data.items || []);
         setCartTotal(res.data.total || 0);
+
       } catch (err: any) {
-        setError(
+        showToast(
           err.response?.data?.detail ||
           err.response?.data?.title ||
           'Failed to load your basket.'
@@ -82,8 +121,6 @@ const Checkout = () => {
 
   useEffect(() => {
     const fetchPreview = async () => {
-      // A delivery address is required before requesting
-      // a Delivery preview.
       if (
         fulfilmentType === 'Delivery' &&
         !deliveryAddress.trim()
@@ -105,6 +142,7 @@ const Checkout = () => {
         );
 
         setPreview(res.data);
+
       } catch (err: any) {
         setPreview(null);
 
@@ -115,7 +153,7 @@ const Checkout = () => {
           err.response?.data?.title;
 
         if (message) {
-          setError(message);
+          showToast(message);
         }
       }
     };
@@ -140,11 +178,18 @@ const Checkout = () => {
   // ==========================================
 
   const handleCheckout = async () => {
-    setError('');
- 
+    if (toastTimeout.current) {
+      clearTimeout(toastTimeout.current);
+      toastTimeout.current = null;
+    }
+
+    setToast({
+      text: '',
+      type: ''
+    });
 
     if (cartItems.length === 0) {
-      setError('Your basket is currently empty.');
+      showToast('Your basket is currently empty.');
       return;
     }
 
@@ -152,7 +197,7 @@ const Checkout = () => {
       fulfilmentType === 'Delivery' &&
       !deliveryAddress.trim()
     ) {
-      setError('Please enter your delivery address.');
+      showToast('Please enter your delivery address.');
       return;
     }
 
@@ -170,7 +215,6 @@ const Checkout = () => {
         }
       );
 
-
       navigate('/order-success', {
         state: {
           order: res.data
@@ -186,16 +230,21 @@ const Checkout = () => {
         'Something went wrong while processing your order.';
 
       if (/insufficient wallet balance/i.test(errorMessage)) {
-        setError(errorMessage);
+        showToast(
+          'Insufficient wallet balance. Please fund your wallet before placing your order.'
+        );
+
       } else if (
         /insufficient stock|requested.*available|stock/i.test(errorMessage)
       ) {
-        setError(
+        showToast(
           `The quantity requested exceeds the available stock. ${errorMessage}`
         );
+
       } else {
-        setError(errorMessage);
+        showToast(errorMessage);
       }
+
     } finally {
       setProcessing(false);
     }
@@ -227,29 +276,50 @@ const Checkout = () => {
 
       <div className="content-area">
 
+        {/* FLOATING ERROR NOTIFICATION */}
+        {toast.text && (
+          <div
+            role="alert"
+            aria-live="assertive"
+            style={{
+              position: 'fixed',
+              top: '165px',
+              left: 'max(20px, calc((100vw - 1136px) / 2))',
+              width: '300px',
+              maxWidth: 'calc(100vw - 40px)',
+              minHeight: '48px',
+              boxSizing: 'border-box',
+              padding: '0.65rem 1rem',
+              borderRadius: '50px',
+              backgroundColor: '#FEE2E2',
+              color: '#991B1B',
+              border: '1px solid #FCA5A5',
+              fontWeight: '600',
+              fontSize: '0.85rem',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              textAlign: 'center',
+              boxShadow: '0 4px 12px rgba(0, 0, 0, 0.08)',
+              zIndex: 99999,
+              animation: 'checkoutToastIn 0.2s ease-out'
+            }}
+          >
+            ⚠ {toast.text}
+          </div>
+        )}
+
+        {/* PAGE HEADING */}
         <div style={{ marginBottom: '2rem' }}>
           <h1>Checkout</h1>
           <p>Review your order and select your fulfilment option.</p>
         </div>
 
-        {/* ERROR MESSAGE */}
-        {error && (
-          <div style={{
-            color: '#991B1B',
-            backgroundColor: '#FEE2E2',
-            border: '1px solid #FCA5A5',
-            padding: '1rem',
-            borderRadius: '8px',
-            marginBottom: '1rem',
-            fontWeight: 'bold'
-          }}>
-            {error}
-          </div>
-        )}
-
         {/* ORDER ITEMS */}
         <div className="card" style={{ marginBottom: '2rem' }}>
-          <h2 style={{ marginBottom: '1.5rem' }}>Order Summary</h2>
+          <h2 style={{ marginBottom: '1.5rem' }}>
+            Order Summary
+          </h2>
 
           {cartItems.length === 0 ? (
             <p>Your basket is empty.</p>
@@ -284,6 +354,7 @@ const Checkout = () => {
 
                   <div>
                     <strong>{item.productName}</strong>
+
                     <p style={{ margin: '0.25rem 0 0' }}>
                       Quantity: {item.quantity}
                     </p>
@@ -296,99 +367,94 @@ const Checkout = () => {
           )}
         </div>
 
-        {/* FULFILMENT OPTION */}
-        <div className="card" style={{ marginBottom: '2rem' }}>
-          <h2 style={{ marginBottom: '1rem' }}>
-            Fulfilment Option
-          </h2>
+        {/* FULFILMENT AND PAYMENT SUMMARY SIDE BY SIDE */}
+        <div className="checkout-options-layout">
 
-          <label
-            htmlFor="fulfilmentType"
-            style={{
-              display: 'block',
-              marginBottom: '0.5rem',
-              fontWeight: '600'
-            }}
-          >
-            Choose how you would like to receive your order.
-          </label>
+          {/* FULFILMENT OPTION */}
+          <div className="card">
+            <h2 style={{ marginBottom: '1rem' }}>
+              Fulfilment Option
+            </h2>
 
-          <select
-            id="fulfilmentType"
-            value={fulfilmentType}
-            onChange={(e) => {
-              setFulfilmentType(
-                e.target.value as 'Delivery' | 'Collection'
-              );
-              setError('');
-            }}
-            style={{
-              width: '100%',
-              padding: '0.85rem',
-              borderRadius: '8px',
-              border: '1px solid var(--border-color)',
-              fontSize: '1rem'
-            }}
-          >
-            <option value="Collection">Collection</option>
-            <option value="Delivery">Delivery</option>
-          </select>
+            <label
+              htmlFor="fulfilmentType"
+              style={{
+                display: 'block',
+                marginBottom: '0.5rem',
+                fontWeight: '600'
+              }}
+            >
+              Choose how you would like to receive your order.
+            </label>
 
-          {/* DELIVERY ADDRESS */}
-          {fulfilmentType === 'Delivery' && (
-            <div style={{ marginTop: '1.5rem' }}>
-              <label
-                htmlFor="deliveryAddress"
-                style={{
-                  display: 'block',
-                  marginBottom: '0.5rem',
-                  fontWeight: '600'
-                }}
-              >
-                Delivery Address
-              </label>
+            <select
+              id="fulfilmentType"
+              value={fulfilmentType}
+              onChange={(e) => {
+                setFulfilmentType(
+                  e.target.value as 'Delivery' | 'Collection'
+                );
+              }}
+              style={{
+                width: '100%',
+                padding: '0.85rem',
+                borderRadius: '8px',
+                border: '1px solid var(--border-color)',
+                fontSize: '1rem'
+              }}
+            >
+              <option value="Collection">Collection</option>
+              <option value="Delivery">Delivery</option>
+            </select>
 
-              <textarea
-                id="deliveryAddress"
-                value={deliveryAddress}
-                onChange={(e) => setDeliveryAddress(e.target.value)}
-                placeholder="Enter your full delivery address."
-                rows={3}
-                style={{
-                  width: '100%',
-                  padding: '0.85rem',
-                  borderRadius: '8px',
-                  border: '1px solid var(--border-color)',
-                  fontSize: '1rem',
-                  resize: 'vertical'
-                }}
-              />
+            {/* DELIVERY ADDRESS */}
+            {fulfilmentType === 'Delivery' && (
+              <div style={{ marginTop: '1.5rem' }}>
+                <label
+                  htmlFor="deliveryAddress"
+                  style={{
+                    display: 'block',
+                    marginBottom: '0.5rem',
+                    fontWeight: '600'
+                  }}
+                >
+                  Delivery Address
+                </label>
 
-              <small style={{ color: 'var(--text-muted)' }}>
-                A delivery fee of R30.00 will be added to your order.
-              </small>
-            </div>
-          )}
+                <textarea
+                  id="deliveryAddress"
+                  value={deliveryAddress}
+                  onChange={(e) => setDeliveryAddress(e.target.value)}
+                  placeholder="Enter your full delivery address."
+                  rows={3}
+                  style={{
+                    width: '100%',
+                    padding: '0.85rem',
+                    borderRadius: '8px',
+                    border: '1px solid var(--border-color)',
+                    fontSize: '1rem',
+                    resize: 'vertical'
+                  }}
+                />
 
-          {fulfilmentType === 'Collection' && (
-            <p style={{
-              marginTop: '1rem',
-              color: '#065F46'
-            }}>
-              Collection is free. No delivery address is required.
-            </p>
-          )}
-        </div>
+                <small style={{ color: 'var(--text-muted)' }}>
+                  A delivery fee of R30.00 will be added to your order.
+                </small>
+              </div>
+            )}
 
-        {/* TOTAL AND PAYMENT */}
-        <div style={{
-          display: 'flex',
-          justifyContent: 'flex-end'
-        }}>
-          <div className="card" style={{
-            width: '100%',
-            maxWidth: '380px'
-          }}>
+            {fulfilmentType === 'Collection' && (
+              <p style={{
+                marginTop: '1rem',
+                color: '#065F46'
+              }}>
+                Collection is free. No delivery address is required.
+              </p>
+            )}
+          </div>
+
+          {/* PAYMENT SUMMARY */}
+          <div className="card">
             <h2 style={{ marginBottom: '1.5rem' }}>
               Payment Summary
             </h2>
@@ -460,9 +526,45 @@ const Checkout = () => {
               Back to Basket
             </button>
           </div>
+
         </div>
 
       </div>
+
+      {/* NOTIFICATION AND RESPONSIVE LAYOUT STYLES */}
+      <style>
+        {`
+          @keyframes checkoutToastIn {
+            from {
+              opacity: 0;
+              transform: translateY(5px);
+            }
+            to {
+              opacity: 1;
+              transform: translateY(0);
+            }
+          }
+
+          .checkout-options-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+            gap: 2rem;
+            align-items: start;
+          }
+
+          .checkout-options-layout > .card {
+            min-width: 0;
+            margin-bottom: 2rem;
+          }
+
+          @media (max-width: 768px) {
+            .checkout-options-layout {
+              grid-template-columns: 1fr;
+              gap: 0;
+            }
+          }
+        `}
+      </style>
     </div>
   );
 };

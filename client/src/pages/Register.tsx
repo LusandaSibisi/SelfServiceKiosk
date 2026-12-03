@@ -51,7 +51,7 @@ const Register = () => {
         
         <form onSubmit={handleRegister}>
           <div className="form-group">
-            <label htmlFor="firstName">First Name</label>
+            <label htmlFor="firstName" style={{ display: 'block', marginBottom: '0.5rem', marginLeft: '16px' }}>First Name</label>
             <input 
               type="text" 
               id="firstName"
@@ -64,7 +64,7 @@ const Register = () => {
           </div>
 
           <div className="form-group">
-            <label htmlFor="secondName">Surname</label>
+            <label htmlFor="secondName"  style={{ display: 'block', marginBottom: '0.5rem', marginLeft: '16px' }}>Surname</label>
             <input 
               type="text" 
               id="secondName"
@@ -77,7 +77,7 @@ const Register = () => {
           </div>
           
           <div className="form-group">
-            <label htmlFor="email">Email Address</label>
+            <label htmlFor="email"  style={{ display: 'block', marginBottom: '0.5rem', marginLeft: '16px' }}>Email Address</label>
             <input 
               type="email" 
               id="email"
@@ -90,7 +90,7 @@ const Register = () => {
           </div>
           
           <div className="form-group">
-            <label htmlFor="password">Password</label>
+            <label htmlFor="password"  style={{ display: 'block', marginBottom: '0.5rem', marginLeft: '16px' }}>Password</label>
             <input 
               type="password" 
               id="password"

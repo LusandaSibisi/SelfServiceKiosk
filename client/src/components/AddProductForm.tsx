@@ -166,13 +166,13 @@ const AddProductForm: React.FC<AddProductFormProps> = ({ onProductSaved, initial
         </div>
 
         <div className="form-group">
-          <label>Product Name *</label>
+          <label style={{ display: 'block', marginBottom: '0.5rem', marginLeft: '16px' }}>Product Name *</label>
           {/* Removed required attribute */}
           <input type="text" className="form-control" value={name} onChange={(e) => setName(e.target.value)} maxLength={100} />
         </div>
         
         <div className="form-group">
-          <label>Category *</label>
+          <label style={{ display: 'block', marginBottom: '0.5rem', marginLeft: '16px' }}>Category *</label>
           {/* Removed required attribute */}
           <select className="form-control" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
             <option value="">Select a category</option>
@@ -181,19 +181,19 @@ const AddProductForm: React.FC<AddProductFormProps> = ({ onProductSaved, initial
         </div>
 
         <div className="form-group">
-          <label>Price (R) *</label>
+          <label style={{ display: 'block', marginBottom: '0.5rem', marginLeft: '16px' }}>Price (R) *</label>
           {/* Removed required attribute */}
           <input type="number" step="0.01" min="0.01" className="form-control" value={price} onChange={(e) => setPrice(e.target.value)} />
         </div>
 
         <div className="form-group">
-          <label>Stock Quantity *</label>
+          <label style={{ display: 'block', marginBottom: '0.5rem', marginLeft: '16px' }}>Stock Quantity *</label>
           {/* Removed required attribute */}
           <input type="number" min="0" className="form-control" value={stockQuantity} onChange={(e) => setStockQuantity(e.target.value)} />
         </div>
 
         <div className="form-group" style={{ gridColumn: 'span 2' }}>
-          <label>Description</label>
+          <label style={{ display: 'block', marginBottom: '0.5rem', marginLeft: '16px' }}>Description</label>
           <textarea className="form-control" value={description} onChange={(e) => setDescription(e.target.value)} rows={3} />
         </div>
 

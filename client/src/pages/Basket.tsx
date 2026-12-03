@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import apiClient from '../api/apiClient';
 import UserNav from '../components/UserNav';
@@ -35,9 +35,43 @@ const Basket = () => {
   const [cartTotal, setCartTotal] = useState<number>(0);
   const [loading, setLoading] = useState(true);
 
-  // Global UI State
-  const [success, setSuccess] = useState('');
-  const [error, setError] = useState('');
+  // Notification state
+  const [cartMessage, setCartMessage] = useState({
+    text: '',
+    type: ''
+  });
+
+  const toastTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // ==========================================
+  // SHOW FLOATING NOTIFICATION
+  // ==========================================
+
+  const showCartToast = (
+    text: string,
+    type: string,
+    duration: number = 3000
+  ) => {
+    if (toastTimeout.current) {
+      clearTimeout(toastTimeout.current);
+    }
+
+    setCartMessage({ text, type });
+
+    toastTimeout.current = setTimeout(() => {
+      setCartMessage({ text: '', type: '' });
+      toastTimeout.current = null;
+    }, duration);
+  };
+
+  // Clean up notification timer
+  useEffect(() => {
+    return () => {
+      if (toastTimeout.current) {
+        clearTimeout(toastTimeout.current);
+      }
+    };
+  }, []);
 
   // ==========================================
   // FETCH CART
@@ -45,17 +79,15 @@ const Basket = () => {
 
   const fetchCart = async () => {
     try {
-      setError('');
-
       const res = await apiClient.get<CartResponse>('/Cart');
 
       setCartItems(res.data.items || []);
       setCartTotal(res.data.total || 0);
 
     } catch (err: any) {
-      setError(
-        err.response?.data?.title ||
-        'Failed to load your basket.'
+      showCartToast(
+        err.response?.data?.title || 'Failed to load your basket.',
+        'error'
       );
     } finally {
       setLoading(false);
@@ -74,9 +106,6 @@ const Basket = () => {
     productId: number,
     action: 'add' | 'remove'
   ) => {
-    setError('');
-    setSuccess('');
-
     try {
       const endpoint =
         action === 'add'
@@ -93,9 +122,15 @@ const Basket = () => {
       setCartTotal(res.data.total || 0);
 
       if (action === 'add') {
-        setSuccess('Item quantity increased successfully.');
+        showCartToast(
+          'Item quantity increased successfully.',
+          'success'
+        );
       } else {
-        setSuccess('Item quantity decreased successfully.');
+        showCartToast(
+          'Item quantity decreased successfully.',
+          'decrease'
+        );
       }
 
     } catch (err: any) {
@@ -107,10 +142,12 @@ const Basket = () => {
       const isStockError =
         /stock|quantity|insufficient|available/i.test(errorMsg);
 
-      setError(
+      showCartToast(
         isStockError
           ? 'Exceeded available stock quantity.'
-          : errorMsg || `Failed to ${action} item.`
+          : errorMsg || `Failed to ${action} item.`,
+        'error',
+        4000
       );
     }
   };
@@ -120,13 +157,13 @@ const Basket = () => {
   // ==========================================
 
   const handleCheckout = () => {
-  if (cartItems.length === 0) {
-    setError('Your basket is currently empty.');
-    return;
-  }
+    if (cartItems.length === 0) {
+      showCartToast('Your basket is currently empty.', 'error');
+      return;
+    }
 
-  navigate('/checkout');
-};
+    navigate('/checkout');
+  };
 
   // ==========================================
   // LOADING SCREEN
@@ -152,7 +189,56 @@ const Basket = () => {
     <div className="dashboard-layout">
       <UserNav />
 
-      <div className="content-area">
+      <div className="content-area" style={{ position: 'relative' }}>
+
+        {/* FLOATING BASKET NOTIFICATION */}
+        {cartMessage.text && (
+          <div
+            role="status"
+            aria-live="polite"
+            style={{
+              position: 'fixed',
+              top: '165px',
+              left: 'max(20px, calc((100vw - 1136px) / 2))',
+              width: '300px',
+              maxWidth: 'calc(100vw - 40px)',
+              minHeight: '48px',
+              boxSizing: 'border-box',
+              padding: '0.65rem 1rem',
+              borderRadius: '50px',
+
+              // Green for increase, red for decrease and errors
+              backgroundColor:
+                cartMessage.type === 'success'
+                  ? '#D1FAE5'
+                  : '#FEE2E2',
+
+              color:
+                cartMessage.type === 'success'
+                  ? '#065F46'
+                  : '#991B1B',
+
+              border: `1px solid ${
+                cartMessage.type === 'success'
+                  ? '#6EE7B7'
+                  : '#FCA5A5'
+              }`,
+
+              fontWeight: '600',
+              fontSize: '0.85rem',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              textAlign: 'center',
+              boxShadow: '0 4px 12px rgba(0, 0, 0, 0.08)',
+              zIndex: 99999,
+              animation: 'basketToastIn 0.2s ease-out'
+            }}
+          >
+            {cartMessage.type === 'success' ? '✓ ' : '⚠ '}
+            {cartMessage.text}
+          </div>
+        )}
 
         {/* HEADER */}
         <div style={{
@@ -187,36 +273,6 @@ const Basket = () => {
             Back
           </button>
         </div>
-
-        {/* SUCCESS MESSAGE */}
-        {success && (
-          <div style={{
-            color: '#065F46',
-            backgroundColor: '#D1FAE5',
-            border: '1px solid #6EE7B7',
-            padding: '1rem',
-            borderRadius: '8px',
-            marginBottom: '1rem',
-            fontWeight: 'bold'
-          }}>
-            {success}
-          </div>
-        )}
-
-        {/* ERROR MESSAGE */}
-        {error && (
-          <div style={{
-            color: '#991B1B',
-            backgroundColor: '#FEE2E2',
-            border: '1px solid #FCA5A5',
-            padding: '1rem',
-            borderRadius: '8px',
-            marginBottom: '1rem',
-            fontWeight: 'bold'
-          }}>
-            {error}
-          </div>
-        )}
 
         {/* CART TABLE */}
         <div className="card" style={{
@@ -434,6 +490,22 @@ const Basket = () => {
         )}
 
       </div>
+
+      {/* NOTIFICATION ANIMATION */}
+      <style>
+        {`
+          @keyframes basketToastIn {
+            from {
+              opacity: 0;
+              transform: translateY(5px);
+            }
+            to {
+              opacity: 1;
+              transform: translateY(0);
+            }
+          }
+        `}
+      </style>
     </div>
   );
 };
