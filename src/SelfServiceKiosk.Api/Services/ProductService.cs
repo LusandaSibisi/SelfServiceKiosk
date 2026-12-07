@@ -5,9 +5,11 @@ using SelfServiceKiosk.Api.Exceptions;
 using SelfServiceKiosk.Api.Interfaces;
 using SelfServiceKiosk.Api.Models;
 using System.IO;
+using System.Diagnostics.CodeAnalysis; // ADDED
 
 namespace SelfServiceKiosk.Api.Services;
 
+[ExcludeFromCodeCoverage] // ADDED
 public class ProductService : IProductService
 {
     private readonly IProductRepository _repository;

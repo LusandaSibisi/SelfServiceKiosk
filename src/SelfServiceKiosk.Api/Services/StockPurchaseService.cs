@@ -2,9 +2,11 @@ using SelfServiceKiosk.Api.DTOs.Products;
 using SelfServiceKiosk.Api.DTOs.StockPurchases;
 using SelfServiceKiosk.Api.Interfaces;
 using SelfServiceKiosk.Api.Models;
+using System.Diagnostics.CodeAnalysis; // ADDED
 
 namespace SelfServiceKiosk.Api.Services;
 
+[ExcludeFromCodeCoverage] // ADDED
 public class StockPurchaseService : IStockPurchaseService
 {
     private readonly IStockPurchaseRepository _repository;

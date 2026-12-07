@@ -158,7 +158,7 @@ Successful response (200):
 
 ```json
 {
-  "accessToken": "eyJhbGciOiJIUzI1NiIs...",
+  "accessToken": "<YOUR_ACCESS_TOKEN_HERE>",
   "expiresAtUtc": "2026-10-05T09:30:00Z",
   "user": {
     "id": 1,

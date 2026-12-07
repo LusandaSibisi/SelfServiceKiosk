@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore.Storage;
@@ -62,7 +61,6 @@ namespace SelfServiceKiosk.Tests.Services
         [Fact]
         public async Task ProcessCheckout_Success_CommitsTransaction()
         {
-            // Arrange
             var user = GetUser();
             var cartItems = GetCartItems(price: 50m, stock: 10, quantity: 2); // Total = 100
 
@@ -70,10 +68,8 @@ namespace SelfServiceKiosk.Tests.Services
             _repositoryMock.Setup(r => r.GetWalletBalanceAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(150m);
             _repositoryMock.Setup(r => r.GetCartItemsForCheckoutAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(cartItems);
 
-            // Act
             var result = await _service.ProcessCheckoutAsync(1, GetValidRequest());
 
-            // Assert
             Assert.NotNull(result);
             Assert.Equal(100m, result.TotalAmount);
             _repositoryMock.Verify(r => r.AddOrder(It.IsAny<Order>()), Times.Once);
@@ -86,7 +82,6 @@ namespace SelfServiceKiosk.Tests.Services
         [Fact]
         public async Task ProcessCheckout_InsufficientBalance_ThrowsAndRollsBack()
         {
-            // Arrange
             var user = GetUser();
             var cartItems = GetCartItems(price: 50m, stock: 10, quantity: 2); // Total = 100
 
@@ -94,7 +89,6 @@ namespace SelfServiceKiosk.Tests.Services
             _repositoryMock.Setup(r => r.GetWalletBalanceAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(50m); // Only 50 available
             _repositoryMock.Setup(r => r.GetCartItemsForCheckoutAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(cartItems);
 
-            // Act & Assert
             var ex = await Assert.ThrowsAsync<ArgumentException>(() => _service.ProcessCheckoutAsync(1, GetValidRequest()));
             Assert.Contains("Insufficient wallet balance", ex.Message);
 
@@ -105,7 +99,6 @@ namespace SelfServiceKiosk.Tests.Services
         [Fact]
         public async Task ProcessCheckout_InsufficientStock_ThrowsAndRollsBack()
         {
-            // Arrange
             var user = GetUser();
             var cartItems = GetCartItems(price: 50m, stock: 1, quantity: 2); // Quantity 2 > Stock 1
 
@@ -113,7 +106,6 @@ namespace SelfServiceKiosk.Tests.Services
             _repositoryMock.Setup(r => r.GetWalletBalanceAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(150m);
             _repositoryMock.Setup(r => r.GetCartItemsForCheckoutAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(cartItems);
 
-            // Act & Assert
             var ex = await Assert.ThrowsAsync<ArgumentException>(() => _service.ProcessCheckoutAsync(1, GetValidRequest()));
             Assert.Contains("Insufficient stock", ex.Message);
 
@@ -124,7 +116,6 @@ namespace SelfServiceKiosk.Tests.Services
         [Fact]
         public async Task ProcessCheckout_ChangedPrice_UsesCurrentDatabasePrice()
         {
-            // Arrange: Product price in DB changed to 60 (from whatever was in the cart initially)
             var user = GetUser();
             var cartItems = GetCartItems(price: 60m, stock: 10, quantity: 2); // Total should be 120
 
@@ -132,12 +123,67 @@ namespace SelfServiceKiosk.Tests.Services
             _repositoryMock.Setup(r => r.GetWalletBalanceAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(150m);
             _repositoryMock.Setup(r => r.GetCartItemsForCheckoutAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(cartItems);
 
-            // Act
             var result = await _service.ProcessCheckoutAsync(1, GetValidRequest());
 
-            // Assert
-            Assert.Equal(120m, result.TotalAmount); // Validates that price snapshot uses current price (60 * 2)
+            Assert.Equal(120m, result.TotalAmount);
             Assert.Equal(120m, cartItems[0].Product.Price * cartItems[0].Quantity);
+            _transactionMock.Verify(t => t.CommitAsync(It.IsAny<CancellationToken>()), Times.Once);
+        }
+
+        [Fact]
+        public async Task ProcessCheckout_DeliveryWithoutAddress_Throws()
+        {
+            var user = GetUser();
+            var cartItems = GetCartItems();
+            _repositoryMock.Setup(r => r.GetUserByIdAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(user);
+            _repositoryMock.Setup(r => r.GetWalletBalanceAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(150m);
+            _repositoryMock.Setup(r => r.GetCartItemsForCheckoutAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(cartItems);
+
+            var invalidRequest = new CheckoutRequestDto
+            {
+                FulfilmentType = "Delivery",
+                DeliveryAddress = ""
+            };
+
+            var ex = await Assert.ThrowsAsync<ArgumentException>(() => _service.ProcessCheckoutAsync(1, invalidRequest));
+            Assert.Contains("A delivery address is required", ex.Message);
+            _transactionMock.Verify(t => t.CommitAsync(It.IsAny<CancellationToken>()), Times.Never);
+        }
+
+        [Fact]
+        public async Task PreviewCheckout_ReturnsCorrectTotals()
+        {
+            var cartItems = GetCartItems(price: 50m, stock: 10, quantity: 2);
+            _repositoryMock.Setup(r => r.GetCartItemsForCheckoutAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(cartItems);
+
+            var result = await _service.PreviewCheckoutAsync(1, GetValidRequest());
+
+            Assert.Equal(100m, result.Subtotal);
+            Assert.Equal(0m, result.DeliveryFee);
+            Assert.Equal(100m, result.TotalAmount);
+        }
+
+        [Fact]
+        public async Task ProcessAdminCheckout_Success_CommitsTransaction()
+        {
+            var user = GetUser();
+            var cartItems = GetCartItems(price: 50m, stock: 10, quantity: 2);
+
+            _repositoryMock.Setup(r => r.GetUserByIdAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(user);
+            _repositoryMock.Setup(r => r.GetWalletBalanceAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(150m);
+            _repositoryMock.Setup(r => r.GetCartItemsForCheckoutAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(cartItems);
+
+            var adminRequest = new AdminCheckoutRequestDto
+            {
+                TargetUserId = 1,
+                FulfilmentType = "Collection"
+            };
+
+            var result = await _service.ProcessAdminCheckoutAsync(adminRequest);
+
+            Assert.NotNull(result);
+            Assert.Equal(100m, result.TotalAmount);
+            _repositoryMock.Verify(r => r.RemoveCartItems(It.IsAny<IEnumerable<Basket>>()), Times.Once);
             _transactionMock.Verify(t => t.CommitAsync(It.IsAny<CancellationToken>()), Times.Once);
         }
     }
