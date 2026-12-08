@@ -252,6 +252,10 @@ const AdminDashboard = () => {
     fetchProducts(page, productSearch, filterCategoryId, filterMaxStock);
   };
 
+  // DETERMINE WHICH TOAST TO SHOW
+  const activeToast = userError || categoryError || userSuccess || categorySuccess;
+  const isSuccess = !!userSuccess || !!categorySuccess;
+
   return (
     <div className="dashboard-layout">
       <AdminNav />
@@ -330,8 +334,7 @@ const AdminDashboard = () => {
                 </div>
               </div>
 
-              {categoryError && <div style={{ color: 'var(--danger)', backgroundColor: '#FEE2E2', padding: '1rem', borderRadius: '8px', marginBottom: '1rem' }}>{categoryError}</div>}
-              {categorySuccess && <div style={{ color: 'var(--success)', backgroundColor: '#D1FAE5', padding: '1rem', borderRadius: '8px', marginBottom: '1rem' }}>{categorySuccess}</div>}
+              {/* Inline Alerts Removed */}
 
               <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
@@ -405,8 +408,7 @@ const AdminDashboard = () => {
                 </div>
               </div>
 
-              {userError && <div style={{ color: 'var(--danger)', backgroundColor: '#FEE2E2', padding: '1rem', borderRadius: '8px', marginBottom: '1rem' }}>{userError}</div>}
-              {userSuccess && <div style={{ color: 'var(--success)', backgroundColor: '#D1FAE5', padding: '1rem', borderRadius: '8px', marginBottom: '1rem' }}>{userSuccess}</div>}
+              {/* Inline Alerts Removed */}
 
               <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
@@ -503,6 +505,32 @@ const AdminDashboard = () => {
           </div>
         </div>
       </Modal>
+
+      {/* ========================================== */}
+      {/* FLOATING TOAST NOTIFICATION */}
+      {/* ========================================== */}
+      {activeToast && (
+        <div style={{
+          position: 'fixed',
+          bottom: '90px',
+          right: '20px',
+          zIndex: 99999,
+          padding: '0.65rem 1.5rem',
+          borderRadius: '50px',
+          backgroundColor: isSuccess ? '#D1FAE5' : '#FEE2E2',
+          color: isSuccess ? '#065F46' : '#991B1B',
+          border: `1px solid ${isSuccess ? '#6EE7B7' : '#FCA5A5'}`,
+          fontWeight: '600',
+          fontSize: '0.85rem',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '10px',
+          boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+          animation: 'slideInRight 0.3s ease-out forwards'
+        }}>
+          {isSuccess ? '✓ ' : '⚠ '} {activeToast}
+        </div>
+      )}
 
     </div>
   );

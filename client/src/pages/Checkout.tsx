@@ -283,8 +283,9 @@ const Checkout = () => {
             aria-live="assertive"
             style={{
               position: 'fixed',
-              top: '165px',
-              left: 'max(20px, calc((100vw - 1136px) / 2))',
+              bottom: '90px', // Moves it down to the bottom
+              right: '20px',  // Moves it to the right side
+              left: 'auto',   // Removes the old left positioning
               width: '300px',
               maxWidth: 'calc(100vw - 40px)',
               minHeight: '48px',
@@ -305,7 +306,7 @@ const Checkout = () => {
               animation: 'checkoutToastIn 0.2s ease-out'
             }}
           >
-            ⚠ {toast.text}
+             {toast.text}
           </div>
         )}
 

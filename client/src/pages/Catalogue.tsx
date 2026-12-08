@@ -277,8 +277,9 @@ const Catalogue = () => {
                 aria-live="polite"
                 style={{
                   position: 'absolute',
-                  bottom: 'calc(100% + 8px)',
-                  right: 0,
+                  bottom: '90px', 
+                  right: '20px',  
+                  left: 'auto',   
                   width: '100%',
                   minHeight: '48px',
                   boxSizing: 'border-box',

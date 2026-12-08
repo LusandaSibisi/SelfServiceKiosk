@@ -367,45 +367,47 @@ const UserDashboard = () => {
               }}>
 
                 {/* SMALL FLOATING NOTIFICATION */}
-                {cartMessage.text && (
-                  <div
-                    role="status"
-                    aria-live="polite"
-                    style={{
-                      position: 'absolute',
-                      bottom: 'calc(100% + 8px)',
-                      right: 0,
-                      width: '100%',
-                      minHeight: '48px',
-                      boxSizing: 'border-box',
-                      padding: '0.65rem 1rem',
-                      borderRadius: '50px',
-                      backgroundColor: cartMessage.type === 'success'
-                        ? '#D1FAE5'
-                        : '#FEE2E2',
-                      color: cartMessage.type === 'success'
-                        ? '#065F46'
-                        : '#991B1B',
-                      border: `1px solid ${
-                        cartMessage.type === 'success'
-                          ? '#6EE7B7'
-                          : '#FCA5A5'
-                      }`,
-                      fontWeight: '600',
-                      fontSize: '0.85rem',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      textAlign: 'center',
-                      boxShadow: '0 4px 12px rgba(0, 0, 0, 0.08)',
-                      zIndex: 1000,
-                      animation: 'userDashboardToastIn 0.2s ease-out'
-                    }}
-                  >
-                    {cartMessage.type === 'success' ? '✓ ' : '⚠ '}
-                    {cartMessage.text}
-                  </div>
-                )}
+{cartMessage.text && (
+  <div
+    role="status"
+    aria-live="polite"
+    style={{
+      position: 'fixed',             // 👈 Changed from 'absolute'
+      bottom: '90px',                // 👈 Changed from 'calc(100% + 8px)'
+      right: '20px',                 // 👈 Changed from 0
+      width: 'auto',                 // 👈 Changed to 'auto' so it doesn't stretch across the whole screen
+      minWidth: '250px',
+      maxWidth: '400px',
+      minHeight: '48px',
+      boxSizing: 'border-box',
+      padding: '0.65rem 1.5rem',
+      borderRadius: '50px',
+      backgroundColor: cartMessage.type === 'success'
+        ? '#D1FAE5'
+        : '#FEE2E2',
+      color: cartMessage.type === 'success'
+        ? '#065F46'
+        : '#991B1B',
+      border: `1px solid ${
+        cartMessage.type === 'success'
+          ? '#6EE7B7'
+          : '#FCA5A5'
+      }`,
+      fontWeight: '600',
+      fontSize: '0.85rem',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      textAlign: 'center',
+      boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+      zIndex: 99999,                 // 👈 Increased z-index to ensure it sits on top of everything
+      animation: 'userDashboardToastIn 0.2s ease-out'
+    }}
+  >
+    {cartMessage.type === 'success' ? '✓ ' : '⚠ '}
+    {cartMessage.text}
+  </div>
+)}
 
                 {/* SEARCH INPUT */}
                 <input

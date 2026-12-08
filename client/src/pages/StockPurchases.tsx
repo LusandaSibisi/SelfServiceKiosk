@@ -14,13 +14,13 @@ const StockPurchases = () => {
   // --- RECORD PURCHASE STATE ---
   const [isAdding, setIsAdding] = useState(false);
   const [formData, setFormData] = useState({ productId: '', supplierName: '', quantity: '', unitCost: '' });
-  const [addError, setAddError] = useState(''); // NEW: Specific error for Add form
+  const [addError, setAddError] = useState(''); 
   
   // --- CORRECTION STATE ---
   const [isCorrecting, setIsCorrecting] = useState(false);
   const [selectedPurchase, setSelectedPurchase] = useState<any>(null);
   const [correctionData, setCorrectionData] = useState({ quantityAdjustment: '', reason: '' });
-  const [correctionError, setCorrectionError] = useState(''); // NEW: Specific error for Correction form
+  const [correctionError, setCorrectionError] = useState(''); 
 
   // --- GLOBAL UI STATE (For success messages only) ---
   const [success, setSuccess] = useState('');
@@ -59,7 +59,7 @@ const StockPurchases = () => {
     setSuccess('');
 
     if (!formData.productId || !formData.supplierName || !formData.quantity || !formData.unitCost) {
-      setAddError('All fields are required.'); // Show error inside the Add Modal
+      setAddError('All fields are required.'); 
       return;
     }
 
@@ -89,7 +89,7 @@ const StockPurchases = () => {
     setSuccess('');
 
     if (!correctionData.quantityAdjustment || !correctionData.reason) {
-      setCorrectionError('Both the quantity adjustment and reason are required.'); // Show error inside the Correction Modal
+      setCorrectionError('Both the quantity adjustment and reason are required.'); 
       return;
     }
 
@@ -115,7 +115,7 @@ const StockPurchases = () => {
   const openCorrectionModal = (purchase: any) => {
     setSelectedPurchase(purchase);
     setCorrectionData({ quantityAdjustment: '', reason: '' });
-    setCorrectionError(''); // Clear old errors when opening
+    setCorrectionError(''); 
     setIsCorrecting(true);
   };
 
@@ -180,18 +180,6 @@ const StockPurchases = () => {
               + Record Purchase
             </button>
           </div>
-
-          {success && (
-            <div style={{
-              color: 'var(--success)',
-              backgroundColor: '#D1FAE5',
-              padding: '1rem',
-              borderRadius: '8px',
-              marginBottom: '1rem'
-            }}>
-              {success}
-            </div>
-          )}
 
           <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
             <table style={{
@@ -299,6 +287,7 @@ const StockPurchases = () => {
           title="Record New Purchase"
         >
           <form onSubmit={handleSubmit}>
+            {/* Kept inline for better form UX */}
             {addError && (
               <div style={{
                 color: 'var(--danger)',
@@ -421,6 +410,7 @@ const StockPurchases = () => {
           )}
 
           <form onSubmit={handleCorrectionSubmit}>
+            {/* Kept inline for better form UX */}
             {correctionError && (
               <div style={{
                 color: 'var(--danger)',
@@ -486,6 +476,32 @@ const StockPurchases = () => {
           </form>
         </Modal>
       </div>
+
+      {/* ========================================== */}
+      {/* FLOATING TOAST NOTIFICATION */}
+      {/* ========================================== */}
+      {success && (
+        <div style={{
+          position: 'fixed',
+          bottom: '90px',
+          right: '20px',
+          zIndex: 99999,
+          padding: '0.65rem 1.5rem',
+          borderRadius: '50px',
+          backgroundColor: '#D1FAE5',
+          color: '#065F46',
+          border: '1px solid #6EE7B7',
+          fontWeight: '600',
+          fontSize: '0.85rem',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '10px',
+          boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+          animation: 'slideInRight 0.3s ease-out forwards'
+        }}>
+          ✓ {success}
+        </div>
+      )}
     </div>
   );
 };

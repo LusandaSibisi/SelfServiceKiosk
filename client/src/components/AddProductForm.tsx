@@ -74,7 +74,7 @@ const AddProductForm: React.FC<AddProductFormProps> = ({ onProductSaved, initial
     setError('');
     setSuccess('');
 
-    //  Custom Frontend Validation for errors
+    // Custom Frontend Validation for errors
     if (!name.trim()) {
       setError('Product Name is required.');
       return;
@@ -148,10 +148,8 @@ const AddProductForm: React.FC<AddProductFormProps> = ({ onProductSaved, initial
 
   return (
     <div>
-      {error && <div style={{ color: 'var(--danger)', backgroundColor: '#FEE2E2', padding: '1rem', borderRadius: '8px', marginBottom: '1.5rem', fontWeight: 'bold' }}>{error}</div>}
-      {success && <div style={{ color: 'var(--success)', backgroundColor: '#D1FAE5', padding: '1rem', borderRadius: '8px', marginBottom: '1.5rem' }}>{success}</div>}
+      {/* Removed inline error and success messages */}
       
-      {/*  ADDED noValidate HERE  */}
       <form onSubmit={handleSubmit} noValidate style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
         
         {/* IMAGE UPLOAD SECTION */}
@@ -167,13 +165,11 @@ const AddProductForm: React.FC<AddProductFormProps> = ({ onProductSaved, initial
 
         <div className="form-group">
           <label style={{ display: 'block', marginBottom: '0.5rem', marginLeft: '16px' }}>Product Name *</label>
-          {/* Removed required attribute */}
           <input type="text" className="form-control" value={name} onChange={(e) => setName(e.target.value)} maxLength={100} />
         </div>
         
         <div className="form-group">
           <label style={{ display: 'block', marginBottom: '0.5rem', marginLeft: '16px' }}>Category *</label>
-          {/* Removed required attribute */}
           <select className="form-control" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
             <option value="">Select a category</option>
             {categories.map((c: any) => <option key={c.categoryId} value={c.categoryId}>{c.name}</option>)}
@@ -182,13 +178,11 @@ const AddProductForm: React.FC<AddProductFormProps> = ({ onProductSaved, initial
 
         <div className="form-group">
           <label style={{ display: 'block', marginBottom: '0.5rem', marginLeft: '16px' }}>Price (R) *</label>
-          {/* Removed required attribute */}
           <input type="number" step="0.01" min="0.01" className="form-control" value={price} onChange={(e) => setPrice(e.target.value)} />
         </div>
 
         <div className="form-group">
           <label style={{ display: 'block', marginBottom: '0.5rem', marginLeft: '16px' }}>Stock Quantity *</label>
-          {/* Removed required attribute */}
           <input type="number" min="0" className="form-control" value={stockQuantity} onChange={(e) => setStockQuantity(e.target.value)} />
         </div>
 
@@ -206,6 +200,32 @@ const AddProductForm: React.FC<AddProductFormProps> = ({ onProductSaved, initial
           </button>
         </div>
       </form>
+
+      {/* ========================================== */}
+      {/* FLOATING TOAST NOTIFICATION */}
+      {/* ========================================== */}
+      {(error || success) && (
+        <div style={{
+          position: 'fixed',
+          bottom: '90px',
+          right: '20px',
+          zIndex: 99999,
+          padding: '0.65rem 1.5rem',
+          borderRadius: '50px',
+          backgroundColor: success ? '#D1FAE5' : '#FEE2E2',
+          color: success ? '#065F46' : '#991B1B',
+          border: `1px solid ${success ? '#6EE7B7' : '#FCA5A5'}`,
+          fontWeight: '600',
+          fontSize: '0.85rem',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '10px',
+          boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+          animation: 'slideInRight 0.3s ease-out forwards'
+        }}>
+          {success ? '✓ ' : '⚠ '} {success || error}
+        </div>
+      )}
     </div>
   );
 };
