@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RunSettings>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="XPlat code coverage">
+        <Configuration>
+          <Format>cobertura</Format>
+          <Exclude>
+            [SelfServiceKiosk.Api]SelfServiceKiosk.Api.Controllers.*
+            [SelfServiceKiosk.Api]SelfServiceKiosk.Api.Middleware.*
+            [SelfServiceKiosk.Api]SelfServiceKiosk.Api.Repositories.*
+            [SelfServiceKiosk.Api]SelfServiceKiosk.Api.Data.*
+            [SelfServiceKiosk.Api]SelfServiceKiosk.Api.DTOs.*
+            [SelfServiceKiosk.Api]SelfServiceKiosk.Api.Models.*
+            [SelfServiceKiosk.Api]Program
+          </Exclude>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>
