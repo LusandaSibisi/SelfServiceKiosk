@@ -63,7 +63,6 @@ self-service-kiosk/
 └── SelfServiceKiosk.sln
 ```
 
-The React front end is not included. Create it in a `client/` folder at the root when you reach it.
 
 ## Prerequisites
 
