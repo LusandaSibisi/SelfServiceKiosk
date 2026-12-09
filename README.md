@@ -233,6 +233,9 @@ dotnet test --collect:"XPlat Code Coverage"
 
 The coverage file is written under `tests/SelfServiceKiosk.Api.Tests/TestResults/`.
 
+- **Business Rule Coverage**: Unit tests are written to ensure every single Business Rule (BR-01 through BR-10) is covered.
+- **Checkout Edge Cases**: Dedicated tests explicitly cover checkout success, insufficient wallet balance, insufficient stock, and changed product prices.
+
 ## Database migrations
 
 ```
@@ -290,6 +293,7 @@ Why? Local storage is free, requires zero configuration and is perfectly suited 
 ## 6. Wallet Design Decisions
 - Users can view their live balance, a paginated transaction history, and top-up their wallets.
 - Security: The UserId is extracted strictly from the JWT token, meaning users can only view and modify their own wallet.
+- A single top-up must be between R10.00 and R5,000.00.
 
 ## 7. Checkout and Order Fulfilment
 - **Fulfilment Options**: Users choose between Collection (Free) and Delivery (Requires address, adds a fixed R30.00 fee).
@@ -301,10 +305,16 @@ Why? Local storage is free, requires zero configuration and is perfectly suited 
 - **Structured Logging**: The CheckoutService uses ILogger to record operational data (Order ID, User ID, Total, Outcome). Logs strictly exclude PII (names, emails, addresses, passwords).
 - **Exception Handling**: A custom ExceptionHandlingMiddleware avoids logging raw stack traces and formats all errors to standard RFC 7807 Problem Details.
 
-## Database Design and Data Integrity
+## 9. Database Design and Data Integrity
 - **SQL Server & EF Core**: Persistence is handled by EF Core with strict entity configurations.
 - **Data Constraints**: Decimal precision is enforced for monetary values. Max lengths, indexes, and required fields are configured to maintain DB integrity.
 - **Migrations**: Schema changes are tracked and applied using EF Core migrations.
 - **Seeding**: Idempotent development seed data is provided for test users, categories, and products.
+
+## 10. 2-Minute Auto-Logout
+- A user is logged out automatically after 2 minutes of inactivity, because the kiosk is a shared device.
+
+## 11. Low Stock Threshold 
+- The admin dashboard flags products with a stock quantity of 5 or less for replenishment.
 
 
