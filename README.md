@@ -115,6 +115,22 @@ openssl rand -base64 48
 dotnet dev-certs https --trust
 ```
 
+### 3. Backend Setup (Visual Studio)
+1. Open SelfServiceKiosk.sln in Visual Studio.
+2. Open the Package Manager Console and apply migrations: Update-Database
+3. Press F5 to run the API. Swagger opens at https://localhost:7243/swagger.
+(On start-up in Development, the API applies any pending migrations and creates the test accounts).
+
+
+### 4. Frontend Setup (Visual Studio Code)
+1. Open the client/ folder in Visual Studio Code.
+2. Open the integrated terminal (Ctrl + `) and install dependencies:
+```
+npm install
+npm run dev
+```
+3. Click the local link (usually http://localhost:5173) to view the application.
+
 ### 3. Build and test
 
 ```
