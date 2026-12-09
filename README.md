@@ -19,13 +19,9 @@ self-service-kiosk/
 ├── docs/
 │   ├── ARCHITECTURE.md               How a request moves through the layers
 │   └── GITHUB_SETUP.md               Branch rules and learner branches
-├── scripts/
-│   ├── learners.txt                  One learner per line
-│   ├── create-learner-branches.*     Creates learner/<name> branches
-│   ├── apply-branch-rules.*          Applies the GitHub branch rules
-│   └── github/                       The rules themselves, as JSON
+├── scripts/                          Automation scripts for branch creation
 ├── src/
-│   └── SelfServiceKiosk.Api/
+│   └── SelfServiceKiosk.Api/         Backend (Visual Studio)
 │       ├── Constants/                Values shared across the API (claim names)
 │       ├── Controllers/              HTTP endpoints. No business logic.
 │       ├── Data/                     DbContext, seeder, EF configurations, migrations
@@ -41,14 +37,29 @@ self-service-kiosk/
 │       ├── Services/                 Business rules. Unit tested.
 │       ├── Settings/                 Strongly typed configuration
 │       └── Program.cs
+├── client/                           Frontend (Visual Studio Code)
+│   ├── node_modules/
+│   ├── public/
+│   ├── src/
+│   │   ├── api/                      Axios client and interceptors
+│   │   ├── assets/                   Static assets (images, icons)
+│   │   ├── components/               Reusable React components
+│   │   │   └── ui/                   Generic UI elements (Error, Loading, Modals)
+│   │   ├── hooks/                    Custom React hooks
+│   │   ├── pages/                    Main application views (Admin, User, Checkout)
+│   │   ├── routes/                   Protected routes and routing logic
+│   │   ├── utils/                    Helper functions (e.g., formatCurrency)
+│   │   ├── App.tsx                   Root routing component
+│   │   ├── index.css                 Global styles and CSS variables
+│   │   └── main.tsx                  React entry point
+│   ├── .env                          Environment variables (API Base URL)
+│   ├── package.json                  Frontend dependencies
+│   ├── tsconfig.json                 TypeScript configuration
+│   └── vite.config.ts                Vite build configuration
 ├── tests/
 │   └── SelfServiceKiosk.Api.Tests/   xUnit + Moq
-├── .editorconfig
-├── .gitattributes
-├── .gitignore
 ├── Directory.Build.props             Settings shared by every project
 ├── Directory.Packages.props          Every NuGet version, in one place
-├── global.json
 └── SelfServiceKiosk.sln
 ```
 
@@ -97,6 +108,7 @@ $bytes = New-Object byte[] 48; [System.Security.Cryptography.RandomNumberGenerat
 # Git Bash, macOS or Linux
 openssl rand -base64 48
 ```
+
 
 ### 2. Trust the development HTTPS certificate
 
@@ -213,13 +225,79 @@ dotnet ef migrations add <Name> --project src/SelfServiceKiosk.Api --output-dir 
 dotnet ef database update --project src/SelfServiceKiosk.Api
 ```
 
+## Frontend Setup (Visual Studio Code)
+1. Open the client/ folder in Visual Studio Code.
+2. Open the integrated terminal (Ctrl + `).
+3. Install dependencies and start the React development server:
+
+```
+npm install
+npm run dev
+```
+
+4. Click the local link (usually http://localhost:5173) to view the application.
+
+
 ## Design notes
 
-- **Roles are an enum** (`UserRole.User`, `UserRole.SuperUser`), stored as text on the `Users` table. The project brief calls the second role "Administrator"; `SuperUser` is the same role under this starter's name.
-- **Password Hashing:** We chose **ASP.NET Core Identity's built-in hasher** over BCrypt because it is native to .NET and allows us to keep our custom `User` entity and `UserRole` enum without adopting Identity's rigid database schema.
-- **The token carries only an Id and a role**, never personal information.
-- **Target framework** is set once, in `Directory.Build.props`. It is `net8.0`, the minimum the brief allows. Microsoft's support for .NET 8 ends in November 2026; moving up means changing that one line and the package versions in `Directory.Packages.props`..
+- Roles are an enum (UserRole.User, UserRole.SuperUser), stored as text on the Users table. The project brief calls the second role "Administrator"; SuperUser is the same role under this starter's name.
+- Password Hashing: We chose ASP.NET Core Identity's built-in hasher over BCrypt because it is native to .NET and allows us to keep our custom User entity and UserRole enum without adopting Identity's rigid database schema.
+- The token carries only an Id and a role, never personal information.
+- Target framework is set once, in Directory.Build.props. It is net8.0, the minimum the brief allows. Microsoft's support for .NET 8 ends in November 2026; moving up means changing that one line and the package versions in Directory.Packages.props.
+- Error Handling: A custom ExceptionHandlingMiddleware maps business exceptions to RFC 7807 Problem Details. It prevents internal stack traces and secrets from leaking in production responses.
+- Data Validation: Request DTOs use data annotations to validate input before processing. Response DTOs prevent exposing sensitive fields (like password hashes).
+
 
 ## Image Storage
 We chose Local Storage (`wwwroot/images`) for Sprint 2. 
 Why? Local storage is free, requires zero configuration and is perfectly suited for local development and testing. Images are saved directly to the server's hard drive, and the database only stores the relative URL. To prevent path traversal attacks, uploaded files are renamed to a random GUID before saving. In the future, this can easily be swapped out for Azure Blob Storage or AWS S3 by changing the `IProductService.UploadImageAsync` method.
+
+
+## Core Features & Business Logic
+## 1. Authentication and Authorisation
+- **Roles**: The system uses an enum (UserRole.User and UserRole.SuperUser), stored as text on the Users table. The project brief calls the second role "Administrator"; SuperUser is the same role under this starter's name.
+- **JWT Authentication**: Separate login endpoints exist for users and superusers. The generated JWT carries only the User ID and Role—never personal information.
+- **Password Security**: We chose ASP.NET Core Identity's built-in hasher over BCrypt because it is native to .NET and allows us to keep our custom User entity without adopting Identity's rigid database schema.
+- **Role-Based Access**: Administrative operations are strictly protected using [Authorize(Roles = nameof(UserRole.SuperUser))].
+
+
+## 2. Registration and Profile Management
+- **Validation**: Registration enforces rules for names, email addresses, South African mobile numbers, and password complexity.
+- **Security**: Public registration cannot assign the SuperUser role. Password hashes are excluded from user-facing API responses. Users can securely retrieve and update their profile details.
+
+## 3. User Administration
+- Admins can view a paginated, searchable list of all users.
+- Accounts can be soft-deactivated or reactivated (records are never permanently deleted).
+- Safety Rule: A SuperUser is prevented from deactivating their own account via the API. Admins can create new Administrator accounts.
+
+## 4. Category and Product Management
+- **Soft Deletion**: Categories and products are deactivated rather than deleted, preserving historical data.
+- **Data Integrity**: Duplicate category names are rejected. Field-length constraints are enforced via EF Core.
+- **Administrator Screens**: The React frontend provides complete UI screens for Admins to manage categories, view product listings, and handle stock.
+
+## 5. Stock Purchase and Management
+- Admins can record new stock purchases via the frontend UI, which automatically increases product inventory.
+- Audit Trail: Stock corrections are designed as separate immutable records rather than overwriting original purchases, including a reason for full traceability.
+- Low Stock: A dedicated dashboard screen highlights products requiring replenishment (5 or fewer units), including out-of-stock items.
+
+## 6. Wallet Design Decisions
+- Users can view their live balance, a paginated transaction history, and top-up their wallets.
+- Security: The UserId is extracted strictly from the JWT token, meaning users can only view and modify their own wallet.
+
+## 7. Checkout and Order Fulfilment
+- **Fulfilment Options**: Users choose between Collection (Free) and Delivery (Requires address, adds a fixed R30.00 fee).
+- **Preview**: A /preview endpoint calculates totals and validates stock/balance before the user commits.
+- **Atomic Processing**: During checkout, product prices are re-validated from the database. If the wallet balance is insufficient or stock is low, the order is rejected.
+
+## 8. Transactional Order Processing and Secure Logging
+- **Database Transactions**: The system uses a SQL Server Serializable transaction to guarantee that wallet balances, stock quantities, order records, and cart clearing commit or roll back together.
+- **Structured Logging**: The CheckoutService uses ILogger to record operational data (Order ID, User ID, Total, Outcome). Logs strictly exclude PII (names, emails, addresses, passwords).
+- **Exception Handling**: A custom ExceptionHandlingMiddleware avoids logging raw stack traces and formats all errors to standard RFC 7807 Problem Details.
+
+## Database Design and Data Integrity
+- **SQL Server & EF Core**: Persistence is handled by EF Core with strict entity configurations.
+- **Data Constraints**: Decimal precision is enforced for monetary values. Max lengths, indexes, and required fields are configured to maintain DB integrity.
+- **Migrations**: Schema changes are tracked and applied using EF Core migrations.
+- **Seeding**: Idempotent development seed data is provided for test users, categories, and products.
+
+
