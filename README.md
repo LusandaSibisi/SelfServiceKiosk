@@ -131,7 +131,7 @@ npm run dev
 ```
 3. Click the local link (usually http://localhost:5173) to view the application.
 
-### 3. Build and test
+### 5. Build and test
 
 ```
 dotnet restore
@@ -139,7 +139,7 @@ dotnet build
 dotnet test
 ```
 
-### 4. Run the API
+### 6. Run the API
 
 ```
 dotnet run --project src/SelfServiceKiosk.Api
