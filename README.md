@@ -237,14 +237,6 @@ npm run dev
 4. Click the local link (usually http://localhost:5173) to view the application.
 
 
-## Design notes
-
-- Roles are an enum (UserRole.User, UserRole.SuperUser), stored as text on the Users table. The project brief calls the second role "Administrator"; SuperUser is the same role under this starter's name.
-- Password Hashing: We chose ASP.NET Core Identity's built-in hasher over BCrypt because it is native to .NET and allows us to keep our custom User entity and UserRole enum without adopting Identity's rigid database schema.
-- The token carries only an Id and a role, never personal information.
-- Target framework is set once, in Directory.Build.props. It is net8.0, the minimum the brief allows. Microsoft's support for .NET 8 ends in November 2026; moving up means changing that one line and the package versions in Directory.Packages.props.
-- Error Handling: A custom ExceptionHandlingMiddleware maps business exceptions to RFC 7807 Problem Details. It prevents internal stack traces and secrets from leaking in production responses.
-- Data Validation: Request DTOs use data annotations to validate input before processing. Response DTOs prevent exposing sensitive fields (like password hashes).
 
 
 ## Image Storage
